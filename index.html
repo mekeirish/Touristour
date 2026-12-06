@@ -565,7 +565,7 @@ img {
   border-radius: var(--radius-md);
   background: var(--card);
   border: 1px solid var(--line);
-  text-align: left;
+  text-align: start;
 }
 
 .list-item:active { transform: scale(0.99); }
@@ -833,7 +833,7 @@ img {
   gap: 12px;
   transition: transform 0.35s cubic-bezier(.2, .9, .3, 1);
   z-index: 999;
-  text-align: left;
+  text-align: start;
 }
 
 #toast.show { transform: translate(-50%, 0); }
@@ -997,6 +997,77 @@ img {
   min-width: 56px;
   font-size: 1.2rem;
 }
+/* =========================================================
+   FICHE : BOUTONS D'ACTION ET INFOS PRATIQUES
+   ========================================================= */
+.act-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.act-btn {
+  min-height: 58px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.act-btn:active { transform: scale(0.97); }
+.act-ico { font-size: 1.3rem; line-height: 1; }
+.act-lbl { font-size: 0.78rem; font-weight: 700; }
+.act-btn.on { border-color: #eab308; color: #eab308; }
+.act-btn.on-green { border-color: #22c55e; color: #22c55e; }
+.fiche-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.info-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.info-chip.ok { border-color: #22c55e; color: #22c55e; }
+.info-chip.ko { border-color: #ef4444; color: #ef4444; }
+#radar .poi.visited { opacity: 0.4; }
+.vis-mark { color: #22c55e; font-weight: 900; }
+/* Parcours */
+.tour-btn {
+  width: 100%;
+  margin-bottom: 10px;
+  border: 2px solid var(--accent);
+}
+.tour-sum {
+  font-weight: 800;
+  font-size: 1.05rem;
+  margin: 14px 0 10px;
+  color: var(--accent-2);
+}
+.tour-start {
+  font-weight: 700;
+  color: var(--muted);
+  margin: 0 4px 8px;
+}
+.tour-num { font-weight: 900; font-size: 1.2rem; }
+/* Zones hors connexion */
+.zone-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+.zone-name { flex: 1; font-weight: 700; }
+.zone-row .close-btn { width: 44px; height: 44px; font-size: 1.2rem; }
 </style>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <meta property="og:title" content="Touristour">
@@ -1157,12 +1228,12 @@ img {
    CATÉGORIES
    ========================================================= */
 const CATS = {
-  monuments: { color: '#ef4444', icon: '🏛️', fr: 'Monuments & sites',      en: 'Landmarks & sites' },
-  culture:   { color: '#a855f7', icon: '🎨', fr: 'Musées & culture',       en: 'Museums & culture' },
-  nature:    { color: '#22c55e', icon: '🌳', fr: 'Nature & points de vue', en: 'Nature & viewpoints' },
-  religion:  { color: '#f97316', icon: '⛪', fr: 'Lieux religieux',        en: 'Religious sites' },
-  people:    { color: '#3b82f6', icon: '👤', fr: 'Personnalités',          en: 'Famous people' },
-  curio:     { color: '#eab308', icon: '✨', fr: 'Curiosités',             en: 'Curiosities' }
+  monuments: { color: '#ef4444', icon: '🏛️', fr: 'Monuments & sites', en: 'Landmarks & sites', es: 'Monumentos y lugares', de: 'Sehenswürdigkeiten', it: 'Monumenti e luoghi', ar: 'معالم ومواقع' },
+  culture:   { color: '#a855f7', icon: '🎨', fr: 'Musées & culture', en: 'Museums & culture', es: 'Museos y cultura', de: 'Museen & Kultur', it: 'Musei e cultura', ar: 'متاحف وثقافة' },
+  nature:    { color: '#22c55e', icon: '🌳', fr: 'Nature & points de vue', en: 'Nature & viewpoints', es: 'Naturaleza y miradores', de: 'Natur & Aussicht', it: 'Natura e panorami', ar: 'طبيعة ومناظر' },
+  religion:  { color: '#f97316', icon: '⛪', fr: 'Lieux religieux', en: 'Religious sites', es: 'Lugares religiosos', de: 'Religiöse Orte', it: 'Luoghi religiosi', ar: 'أماكن دينية' },
+  people:    { color: '#3b82f6', icon: '👤', fr: 'Personnalités', en: 'Famous people', es: 'Personajes', de: 'Persönlichkeiten', it: 'Personaggi', ar: 'شخصيات' },
+  curio:     { color: '#eab308', icon: '✨', fr: 'Curiosités', en: 'Curiosities', es: 'Curiosidades', de: 'Kuriositäten', it: 'Curiosità', ar: 'غرائب' }
 };
 
 const CAT_ORDER = ['monuments', 'culture', 'nature', 'religion', 'people', 'curio'];
@@ -1366,6 +1437,297 @@ const I18N_SIM = {
     sortNear: 'Closest'
   }
 };
+/* Textes des nouvelles fonctions (français / anglais) */
+const I18N_NEW = {
+  fr: {
+    mapTitle: 'Carte',
+    article: 'Article',
+    listen: 'Écouter',
+    stop: 'Arrêter',
+    visited: 'Visité ?',
+    visitedOn: 'Visité',
+    share: 'Partager',
+    shareBy: 'Découvert avec Touristour :',
+    copied: 'Copié, prêt à coller',
+    openNow: 'Ouvert maintenant',
+    closedNow: 'Fermé maintenant',
+    free: 'Gratuit',
+    paid: 'Payant',
+    wheelchair: 'Accessible',
+    wheelchairLimited: 'Accès partiel',
+    tourBtn: 'Faire un parcours à pied',
+    tourTitle: 'Mon parcours',
+    tourIntro: 'Les incontournables pas encore visités, dans le meilleur ordre pour marcher le moins possible.',
+    tourStops: 'Nombre d’étapes',
+    tourSum: o => `≈ ${o.d} · ${o.m} min de marche`,
+    tourGo: 'Lancer le parcours',
+    tourNone: 'Aucun lieu à proposer : tout est déjà visité !',
+    carnet: 'Carnet de voyage',
+    carnetCount: n => `${n} lieu${n > 1 ? 'x' : ''} visité${n > 1 ? 's' : ''}`,
+    secOffline: 'Hors connexion',
+    offlineNote: 'Enregistrez la zone actuelle pour garder le radar et les résumés sans Internet. Les photos et la carte demandent une connexion.',
+    offlineDownload: r => `Télécharger cette zone (${r})`,
+    offlineDone: 'Zone enregistrée',
+    offlineFail: 'Échec : mémoire pleine ou pas de connexion',
+    offlineNeedScan: 'Lancez d’abord une recherche',
+    offlineMode: 'Hors connexion',
+    offlineZones: 'Zones enregistrées'
+  },
+  en: {
+    mapTitle: 'Map',
+    article: 'Article',
+    listen: 'Listen',
+    stop: 'Stop',
+    visited: 'Visited?',
+    visitedOn: 'Visited',
+    share: 'Share',
+    shareBy: 'Found with Touristour:',
+    copied: 'Copied, ready to paste',
+    openNow: 'Open now',
+    closedNow: 'Closed now',
+    free: 'Free',
+    paid: 'Paid entry',
+    wheelchair: 'Accessible',
+    wheelchairLimited: 'Partly accessible',
+    tourBtn: 'Plan a walking tour',
+    tourTitle: 'My tour',
+    tourIntro: 'The must-sees you have not visited yet, in the best order to walk as little as possible.',
+    tourStops: 'Number of stops',
+    tourSum: o => `≈ ${o.d} · ${o.m} min walk`,
+    tourGo: 'Start the tour',
+    tourNone: 'Nothing left to suggest: you have seen it all!',
+    carnet: 'Travel journal',
+    carnetCount: n => `${n} place${n > 1 ? 's' : ''} visited`,
+    secOffline: 'Offline',
+    offlineNote: 'Save the current area to keep the radar and summaries without Internet. Photos and the map need a connection.',
+    offlineDownload: r => `Download this area (${r})`,
+    offlineDone: 'Area saved',
+    offlineFail: 'Failed: storage full or no connection',
+    offlineNeedScan: 'Run a search first',
+    offlineMode: 'Offline',
+    offlineZones: 'Saved areas'
+  }
+};
+/* Autres langues : espagnol, allemand, italien, arabe */
+const I18N_MORE = {
+  es: {
+    youAreHere: 'Estás aquí', locating: 'Localizando…', unknownPlace: 'Lugar sin nombre',
+    mainIdle: '¿Qué hay cerca de mí?', mainLoading: 'Buscando…', mainRefresh: 'Actualizar',
+    list: 'Lista', legend: 'Leyenda', options: 'Ajustes',
+    hintIdle: 'Pulsa el botón para descubrir lo que hay a tu alrededor',
+    hintSearching: 'Buscando lugares a tu alrededor…',
+    hintEmpty: 'No hay nada aquí. Aumenta la distancia en los ajustes.',
+    hintFound: n => `${n} lugar${n > 1 ? 'es' : ''} por descubrir · toca un círculo`,
+    errGeo: 'Ubicación denegada. Permítela en los ajustes del navegador.',
+    errGeoOther: 'No se puede localizarte. Comprueba que el GPS está activado.',
+    errNet: 'Sin conexión. Inténtalo de nuevo en un momento.',
+    route: 'Cómo llegar', more: 'Saber más', map: 'Mapa', fav: 'Favorito', favOn: 'Favorito ★',
+    walkTime: m => `≈ ${m} min a pie`,
+    noSummary: 'Aún no hay descripción para este lugar.', openWiki: 'Leer en Wikipedia', back: 'Volver', seeFiche: 'Ver ficha',
+    rel_born: 'Nació aquí', rel_burial: 'Descansa aquí', rel_lived: 'Vivió aquí', rel_memorial: 'Lugar en su honor',
+    listTitle: 'Todos los lugares a tu alrededor', legendTitle: 'Cómo leer el radar', optionsTitle: 'Ajustes',
+    optLang: 'Idioma', optRadius: 'Distancia de búsqueda', optMax: 'Número de círculos en el radar', optCats: 'Categorías visibles',
+    optCompass: 'Brújula: el radar gira contigo', optAuto: 'Actualizar al caminar',
+    optAlert: 'Aviso cuando un lugar está muy cerca', optAlertDist: 'Distancia del aviso', optAlertScope: 'Avisar para',
+    scopeAll: 'Todos los lugares', scopePeople: 'Personajes', optVibrate: 'Vibración', optSound: 'Sonido',
+    optRoute: 'App de rutas', auto: 'Auto', optTravel: 'Desplazamiento', walkMode: 'A pie', carMode: 'En coche',
+    optText: 'Tamaño del texto', tNormal: 'Normal', tLarge: 'Grande', tXL: 'Muy grande',
+    optTheme: 'Apariencia', dark: 'Oscuro', light: 'Claro',
+    secDisplay: 'Pantalla', secRadar: 'Radar', secAlert: 'Aviso', secRoute: 'Rutas', secMine: 'Mis lugares', secAbout: 'Acerca de',
+    favorites: 'Favoritos', history: 'Vistos recientemente', none: 'Nada por ahora.', clearHistory: 'Borrar historial',
+    aboutText: 'Datos: © colaboradores de OpenStreetMap (ODbL), Wikipedia (CC BY-SA) y Wikidata (CC0). Touristour no recoge ningún dato: todo se queda en tu teléfono.',
+    alertNear: d => `A ${d} de ti`,
+    legend1: 'Tú eres el punto del centro.',
+    legend2: 'Cada círculo está en la dirección real del lugar. Con la brújula, el radar gira cuando giras: lo que está arriba está delante de ti.',
+    legend3: 'Los anillos indican la distancia.',
+    legend4: 'Los círculos grandes que brillan son imprescindibles: los más interesantes y cercanos.',
+    legend5: 'El color del borde indica el tipo de lugar:',
+    simActive: 'Ubicación simulada', simExit: 'Volver a mi ubicación', simSection: 'Ubicación simulada',
+    simNote: 'Explora otro lugar sin moverte: ideal para preparar un viaje.',
+    simNow: n => `Estás explorando: ${n}`,
+    simChoose: 'Elegir un lugar en el mapa', simTry: 'Probar otro lugar', simRecent: 'Últimos lugares simulados',
+    pickTitle: 'Elegir un lugar', pickSearch: 'Ciudad, monumento, dirección…', pickHint: 'Busca un lugar o toca el mapa',
+    pickOk: 'Confirmar este lugar', pickNoResult: 'Sin resultados. Prueba otro nombre.',
+    filterAll: 'Todo', sortBest: 'Imprescindibles', sortNear: 'Más cercanos',
+    mapTitle: 'Mapa', article: 'Artículo', listen: 'Escuchar', stop: 'Parar', visited: '¿Visitado?', visitedOn: 'Visitado',
+    share: 'Compartir', shareBy: 'Descubierto con Touristour:', copied: 'Copiado, listo para pegar',
+    openNow: 'Abierto ahora', closedNow: 'Cerrado ahora', free: 'Gratis', paid: 'De pago',
+    wheelchair: 'Accesible', wheelchairLimited: 'Acceso parcial',
+    tourBtn: 'Hacer una ruta a pie', tourTitle: 'Mi ruta',
+    tourIntro: 'Los imprescindibles aún no visitados, en el mejor orden para caminar lo menos posible.',
+    tourStops: 'Número de paradas', tourSum: o => `≈ ${o.d} · ${o.m} min a pie`, tourGo: 'Iniciar la ruta',
+    tourNone: 'Nada que proponer: ¡ya lo has visto todo!',
+    carnet: 'Diario de viaje', carnetCount: n => `${n} lugar${n > 1 ? 'es' : ''} visitado${n > 1 ? 's' : ''}`,
+    secOffline: 'Sin conexión',
+    offlineNote: 'Guarda la zona actual para tener el radar y los resúmenes sin Internet. Las fotos y el mapa necesitan conexión.',
+    offlineDownload: r => `Descargar esta zona (${r})`, offlineDone: 'Zona guardada',
+    offlineFail: 'Error: memoria llena o sin conexión', offlineNeedScan: 'Haz primero una búsqueda',
+    offlineMode: 'Sin conexión', offlineZones: 'Zonas guardadas'
+  },
+  de: {
+    youAreHere: 'Sie sind hier', locating: 'Ortung…', unknownPlace: 'Ort ohne Namen',
+    mainIdle: 'Was gibt es hier zu sehen?', mainLoading: 'Suche läuft…', mainRefresh: 'Aktualisieren',
+    list: 'Liste', legend: 'Legende', options: 'Einstellungen',
+    hintIdle: 'Tippen Sie auf die Taste, um Ihre Umgebung zu entdecken',
+    hintSearching: 'Suche nach Orten in Ihrer Nähe…',
+    hintEmpty: 'Hier nichts gefunden. Erhöhen Sie die Entfernung in den Einstellungen.',
+    hintFound: n => `${n} ${n > 1 ? 'Orte' : 'Ort'} zu entdecken · Kreis antippen`,
+    errGeo: 'Standort verweigert. Erlauben Sie ihn in den Browser-Einstellungen.',
+    errGeoOther: 'Standort nicht ermittelbar. Ist GPS eingeschaltet?',
+    errNet: 'Keine Verbindung. Bitte gleich erneut versuchen.',
+    route: 'Route', more: 'Mehr erfahren', map: 'Karte', fav: 'Favorit', favOn: 'Favorit ★',
+    walkTime: m => `≈ ${m} Min. zu Fuß`,
+    noSummary: 'Noch keine Beschreibung für diesen Ort.', openWiki: 'Auf Wikipedia lesen', back: 'Zurück', seeFiche: 'Details ansehen',
+    rel_born: 'Hier geboren', rel_burial: 'Hier begraben', rel_lived: 'Lebte hier', rel_memorial: 'Ort zu seinen Ehren',
+    listTitle: 'Alle Orte in Ihrer Nähe', legendTitle: 'So lesen Sie das Radar', optionsTitle: 'Einstellungen',
+    optLang: 'Sprache', optRadius: 'Suchentfernung', optMax: 'Anzahl der Kreise im Radar', optCats: 'Angezeigte Kategorien',
+    optCompass: 'Kompass: Das Radar dreht sich mit', optAuto: 'Beim Gehen aktualisieren',
+    optAlert: 'Hinweis, wenn ein Ort ganz nah ist', optAlertDist: 'Entfernung des Hinweises', optAlertScope: 'Hinweis für',
+    scopeAll: 'Alle Orte', scopePeople: 'Persönlichkeiten', optVibrate: 'Vibration', optSound: 'Ton',
+    optRoute: 'Routen-App', auto: 'Auto', optTravel: 'Fortbewegung', walkMode: 'Zu Fuß', carMode: 'Mit dem Auto',
+    optText: 'Textgröße', tNormal: 'Normal', tLarge: 'Groß', tXL: 'Sehr groß',
+    optTheme: 'Darstellung', dark: 'Dunkel', light: 'Hell',
+    secDisplay: 'Anzeige', secRadar: 'Radar', secAlert: 'Hinweis', secRoute: 'Route', secMine: 'Meine Orte', secAbout: 'Info',
+    favorites: 'Favoriten', history: 'Zuletzt angesehen', none: 'Noch nichts.', clearHistory: 'Verlauf löschen',
+    aboutText: 'Daten: © OpenStreetMap-Mitwirkende (ODbL), Wikipedia (CC BY-SA) und Wikidata (CC0). Touristour sammelt keine Daten: alles bleibt auf Ihrem Telefon.',
+    alertNear: d => `${d} entfernt`,
+    legend1: 'Sie sind der Punkt in der Mitte.',
+    legend2: 'Jeder Kreis liegt in der echten Richtung des Ortes. Mit Kompass dreht sich das Radar mit Ihnen: oben ist vor Ihnen.',
+    legend3: 'Die Ringe zeigen die Entfernung.',
+    legend4: 'Große leuchtende Kreise sind die Highlights: die interessantesten und nächsten Orte.',
+    legend5: 'Die Randfarbe zeigt die Art des Ortes:',
+    simActive: 'Simulierter Standort', simExit: 'Zurück zu meinem Standort', simSection: 'Simulierter Standort',
+    simNote: 'Erkunden Sie einen anderen Ort, ohne sich zu bewegen: ideal zur Reiseplanung.',
+    simNow: n => `Sie erkunden: ${n}`,
+    simChoose: 'Ort auf der Karte wählen', simTry: 'Anderen Ort versuchen', simRecent: 'Zuletzt simulierte Orte',
+    pickTitle: 'Ort wählen', pickSearch: 'Stadt, Sehenswürdigkeit, Adresse…', pickHint: 'Suchen Sie einen Ort oder tippen Sie auf die Karte',
+    pickOk: 'Diesen Ort bestätigen', pickNoResult: 'Keine Ergebnisse. Anderen Namen versuchen.',
+    filterAll: 'Alle', sortBest: 'Highlights', sortNear: 'Am nächsten',
+    mapTitle: 'Karte', article: 'Artikel', listen: 'Anhören', stop: 'Stopp', visited: 'Besucht?', visitedOn: 'Besucht',
+    share: 'Teilen', shareBy: 'Entdeckt mit Touristour:', copied: 'Kopiert, bereit zum Einfügen',
+    openNow: 'Jetzt geöffnet', closedNow: 'Jetzt geschlossen', free: 'Kostenlos', paid: 'Kostenpflichtig',
+    wheelchair: 'Barrierefrei', wheelchairLimited: 'Teilweise barrierefrei',
+    tourBtn: 'Rundgang zu Fuß planen', tourTitle: 'Mein Rundgang',
+    tourIntro: 'Die noch nicht besuchten Highlights, in der besten Reihenfolge für möglichst kurze Wege.',
+    tourStops: 'Anzahl der Stationen', tourSum: o => `≈ ${o.d} · ${o.m} Min. zu Fuß`, tourGo: 'Rundgang starten',
+    tourNone: 'Nichts mehr vorzuschlagen: Sie haben alles gesehen!',
+    carnet: 'Reisetagebuch', carnetCount: n => `${n} ${n > 1 ? 'Orte' : 'Ort'} besucht`,
+    secOffline: 'Offline',
+    offlineNote: 'Speichern Sie die aktuelle Zone, um Radar und Zusammenfassungen ohne Internet zu nutzen. Fotos und Karte brauchen eine Verbindung.',
+    offlineDownload: r => `Diese Zone herunterladen (${r})`, offlineDone: 'Zone gespeichert',
+    offlineFail: 'Fehler: Speicher voll oder keine Verbindung', offlineNeedScan: 'Starten Sie zuerst eine Suche',
+    offlineMode: 'Offline', offlineZones: 'Gespeicherte Zonen'
+  },
+  it: {
+    youAreHere: 'Sei qui', locating: 'Localizzazione…', unknownPlace: 'Luogo senza nome',
+    mainIdle: 'Cosa c’è intorno a me?', mainLoading: 'Ricerca in corso…', mainRefresh: 'Aggiorna',
+    list: 'Elenco', legend: 'Legenda', options: 'Impostazioni',
+    hintIdle: 'Tocca il pulsante per scoprire cosa c’è intorno a te',
+    hintSearching: 'Ricerca dei luoghi intorno a te…',
+    hintEmpty: 'Niente qui. Aumenta la distanza nelle impostazioni.',
+    hintFound: n => `${n} luogh${n > 1 ? 'i' : 'o'} da scoprire · tocca un cerchio`,
+    errGeo: 'Posizione negata. Consentila nelle impostazioni del browser.',
+    errGeoOther: 'Impossibile localizzarti. Verifica che il GPS sia attivo.',
+    errNet: 'Nessuna connessione. Riprova tra un attimo.',
+    route: 'Indicazioni', more: 'Scopri di più', map: 'Mappa', fav: 'Preferito', favOn: 'Preferito ★',
+    walkTime: m => `≈ ${m} min a piedi`,
+    noSummary: 'Ancora nessuna descrizione per questo luogo.', openWiki: 'Leggi su Wikipedia', back: 'Indietro', seeFiche: 'Vedi scheda',
+    rel_born: 'Nato qui', rel_burial: 'Riposa qui', rel_lived: 'Ha vissuto qui', rel_memorial: 'Luogo in suo onore',
+    listTitle: 'Tutti i luoghi intorno a te', legendTitle: 'Come leggere il radar', optionsTitle: 'Impostazioni',
+    optLang: 'Lingua', optRadius: 'Distanza di ricerca', optMax: 'Numero di cerchi sul radar', optCats: 'Categorie visibili',
+    optCompass: 'Bussola: il radar gira con te', optAuto: 'Aggiorna mentre cammini',
+    optAlert: 'Avviso quando un luogo è vicinissimo', optAlertDist: 'Distanza dell’avviso', optAlertScope: 'Avvisa per',
+    scopeAll: 'Tutti i luoghi', scopePeople: 'Personaggi', optVibrate: 'Vibrazione', optSound: 'Suono',
+    optRoute: 'App di navigazione', auto: 'Auto', optTravel: 'Spostamento', walkMode: 'A piedi', carMode: 'In auto',
+    optText: 'Dimensione del testo', tNormal: 'Normale', tLarge: 'Grande', tXL: 'Molto grande',
+    optTheme: 'Aspetto', dark: 'Scuro', light: 'Chiaro',
+    secDisplay: 'Schermo', secRadar: 'Radar', secAlert: 'Avviso', secRoute: 'Indicazioni', secMine: 'I miei luoghi', secAbout: 'Informazioni',
+    favorites: 'Preferiti', history: 'Visti di recente', none: 'Ancora niente.', clearHistory: 'Cancella cronologia',
+    aboutText: 'Dati: © collaboratori di OpenStreetMap (ODbL), Wikipedia (CC BY-SA) e Wikidata (CC0). Touristour non raccoglie alcun dato: tutto resta sul tuo telefono.',
+    alertNear: d => `A ${d} da te`,
+    legend1: 'Tu sei il punto al centro.',
+    legend2: 'Ogni cerchio è nella direzione reale del luogo. Con la bussola il radar gira quando ti giri: ciò che è in alto è davanti a te.',
+    legend3: 'Gli anelli indicano la distanza.',
+    legend4: 'I grandi cerchi luminosi sono da non perdere: i luoghi più interessanti e più vicini.',
+    legend5: 'Il colore del bordo indica il tipo di luogo:',
+    simActive: 'Posizione simulata', simExit: 'Torna alla mia posizione', simSection: 'Posizione simulata',
+    simNote: 'Esplora un altro luogo senza muoverti: ideale per preparare un viaggio.',
+    simNow: n => `Stai esplorando: ${n}`,
+    simChoose: 'Scegli un luogo sulla mappa', simTry: 'Prova un altro luogo', simRecent: 'Ultimi luoghi simulati',
+    pickTitle: 'Scegli un luogo', pickSearch: 'Città, monumento, indirizzo…', pickHint: 'Cerca un luogo o tocca la mappa',
+    pickOk: 'Conferma questo luogo', pickNoResult: 'Nessun risultato. Prova un altro nome.',
+    filterAll: 'Tutto', sortBest: 'Da non perdere', sortNear: 'Più vicini',
+    mapTitle: 'Mappa', article: 'Articolo', listen: 'Ascolta', stop: 'Stop', visited: 'Visitato?', visitedOn: 'Visitato',
+    share: 'Condividi', shareBy: 'Scoperto con Touristour:', copied: 'Copiato, pronto da incollare',
+    openNow: 'Aperto ora', closedNow: 'Chiuso ora', free: 'Gratuito', paid: 'A pagamento',
+    wheelchair: 'Accessibile', wheelchairLimited: 'Accesso parziale',
+    tourBtn: 'Fai un percorso a piedi', tourTitle: 'Il mio percorso',
+    tourIntro: 'I luoghi da non perdere non ancora visitati, nell’ordine migliore per camminare il meno possibile.',
+    tourStops: 'Numero di tappe', tourSum: o => `≈ ${o.d} · ${o.m} min a piedi`, tourGo: 'Avvia il percorso',
+    tourNone: 'Niente da proporre: hai già visto tutto!',
+    carnet: 'Diario di viaggio', carnetCount: n => `${n} luogh${n > 1 ? 'i' : 'o'} visitat${n > 1 ? 'i' : 'o'}`,
+    secOffline: 'Offline',
+    offlineNote: 'Salva la zona attuale per avere radar e riassunti senza Internet. Foto e mappa richiedono la connessione.',
+    offlineDownload: r => `Scarica questa zona (${r})`, offlineDone: 'Zona salvata',
+    offlineFail: 'Errore: memoria piena o nessuna connessione', offlineNeedScan: 'Fai prima una ricerca',
+    offlineMode: 'Offline', offlineZones: 'Zone salvate'
+  },
+  ar: {
+    youAreHere: 'أنت هنا', locating: 'جارٍ تحديد الموقع…', unknownPlace: 'مكان بلا اسم',
+    mainIdle: 'ماذا يوجد حولي؟', mainLoading: 'جارٍ البحث…', mainRefresh: 'تحديث',
+    list: 'القائمة', legend: 'دليل الرموز', options: 'الإعدادات',
+    hintIdle: 'اضغط على الزر لاكتشاف ما حولك',
+    hintSearching: 'جارٍ البحث عن الأماكن حولك…',
+    hintEmpty: 'لا شيء هنا. زِد المسافة من الإعدادات.',
+    hintFound: n => `${n} مكان للاكتشاف · المس دائرة`,
+    errGeo: 'تم رفض الموقع. اسمح به في إعدادات المتصفح.',
+    errGeoOther: 'تعذّر تحديد موقعك. تأكد من تشغيل GPS.',
+    errNet: 'لا يوجد اتصال. حاول مرة أخرى بعد قليل.',
+    route: 'الاتجاهات', more: 'اعرف المزيد', map: 'الخريطة', fav: 'المفضلة', favOn: 'في المفضلة ★',
+    walkTime: m => `≈ ${m} دقيقة مشياً`,
+    noSummary: 'لا يوجد وصف لهذا المكان بعد.', openWiki: 'اقرأ على ويكيبيديا', back: 'رجوع', seeFiche: 'عرض البطاقة',
+    rel_born: 'وُلد هنا', rel_burial: 'يرقد هنا', rel_lived: 'عاش هنا', rel_memorial: 'مكان تكريماً له',
+    listTitle: 'كل الأماكن حولك', legendTitle: 'كيف تقرأ الرادار', optionsTitle: 'الإعدادات',
+    optLang: 'اللغة', optRadius: 'مسافة البحث', optMax: 'عدد الدوائر على الرادار', optCats: 'الفئات المعروضة',
+    optCompass: 'البوصلة: الرادار يدور معك', optAuto: 'التحديث أثناء المشي',
+    optAlert: 'تنبيه عند الاقتراب من مكان', optAlertDist: 'مسافة التنبيه', optAlertScope: 'التنبيه لـ',
+    scopeAll: 'كل الأماكن', scopePeople: 'الشخصيات', optVibrate: 'الاهتزاز', optSound: 'الصوت',
+    optRoute: 'تطبيق الاتجاهات', auto: 'تلقائي', optTravel: 'وسيلة التنقل', walkMode: 'مشياً', carMode: 'بالسيارة',
+    optText: 'حجم النص', tNormal: 'عادي', tLarge: 'كبير', tXL: 'كبير جداً',
+    optTheme: 'المظهر', dark: 'داكن', light: 'فاتح',
+    secDisplay: 'العرض', secRadar: 'الرادار', secAlert: 'التنبيه', secRoute: 'الاتجاهات', secMine: 'أماكني', secAbout: 'حول التطبيق',
+    favorites: 'المفضلة', history: 'آخر الأماكن المعروضة', none: 'لا شيء حالياً.', clearHistory: 'مسح السجل',
+    aboutText: 'البيانات: © مساهمو OpenStreetMap ‏(ODbL)، ويكيبيديا (CC BY-SA) وويكي بيانات (CC0). لا يجمع Touristour أي بيانات: كل شيء يبقى على هاتفك.',
+    alertNear: d => `على بُعد ${d} منك`,
+    legend1: 'أنت النقطة في المنتصف.',
+    legend2: 'كل دائرة موضوعة في الاتجاه الحقيقي للمكان. مع البوصلة يدور الرادار عندما تستدير: ما في الأعلى هو أمامك.',
+    legend3: 'الحلقات تشير إلى المسافة.',
+    legend4: 'الدوائر الكبيرة المضيئة هي الأماكن التي لا تُفوَّت: الأكثر أهمية والأقرب.',
+    legend5: 'لون الإطار يدل على نوع المكان:',
+    simActive: 'موقع افتراضي', simExit: 'العودة إلى موقعي', simSection: 'موقع افتراضي',
+    simNote: 'استكشف مكاناً آخر دون أن تتحرك: مثالي للتحضير لرحلة.',
+    simNow: n => `أنت تستكشف: ${n}`,
+    simChoose: 'اختر مكاناً على الخريطة', simTry: 'جرّب مكاناً آخر', simRecent: 'آخر الأماكن الافتراضية',
+    pickTitle: 'اختر مكاناً', pickSearch: 'مدينة، معلم، عنوان…', pickHint: 'ابحث عن مكان أو المس الخريطة',
+    pickOk: 'تأكيد هذا المكان', pickNoResult: 'لا نتائج. جرّب اسماً آخر.',
+    filterAll: 'الكل', sortBest: 'الأهم', sortNear: 'الأقرب',
+    mapTitle: 'الخريطة', article: 'المقال', listen: 'استمع', stop: 'إيقاف', visited: 'زرته؟', visitedOn: 'تمت الزيارة',
+    share: 'مشاركة', shareBy: 'اكتُشف عبر Touristour:', copied: 'تم النسخ، جاهز للصق',
+    openNow: 'مفتوح الآن', closedNow: 'مغلق الآن', free: 'مجاني', paid: 'بتذكرة',
+    wheelchair: 'مهيأ للكراسي المتحركة', wheelchairLimited: 'وصول جزئي',
+    tourBtn: 'جولة سيراً على الأقدام', tourTitle: 'جولتي',
+    tourIntro: 'الأماكن الأهم التي لم تزرها بعد، بأفضل ترتيب لتمشي أقل مسافة ممكنة.',
+    tourStops: 'عدد المحطات', tourSum: o => `≈ ${o.d} · ${o.m} دقيقة مشياً`, tourGo: 'ابدأ الجولة',
+    tourNone: 'لا شيء لاقتراحه: لقد رأيت كل شيء!',
+    carnet: 'دفتر الرحلة', carnetCount: n => `${n} مكان تمت زيارته`,
+    secOffline: 'دون اتصال',
+    offlineNote: 'احفظ المنطقة الحالية لتستخدم الرادار والملخصات دون إنترنت. الصور والخريطة تحتاج إلى اتصال.',
+    offlineDownload: r => `تنزيل هذه المنطقة (${r})`, offlineDone: 'تم حفظ المنطقة',
+    offlineFail: 'فشل: الذاكرة ممتلئة أو لا يوجد اتصال', offlineNeedScan: 'ابدأ بحثاً أولاً',
+    offlineMode: 'دون اتصال', offlineZones: 'المناطق المحفوظة'
+  }
+};
+const SPEECH_LANG = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', de: 'de-DE', it: 'it-IT', ar: 'ar-SA' };
 
 
 /* =========================================================
@@ -1396,7 +1758,10 @@ const STORE = {
   favs: 'touristour.favs',
   history: 'touristour.history',
   alerted: 'touristour.alerted',
-  cache: 'touristour.cache'
+  cache: 'touristour.cache',
+  visited: 'touristour.visited',
+  zones: 'touristour.zones',
+  places: 'touristour.places'
 };
 
 function loadJSON(key, fallback) {
@@ -1430,18 +1795,21 @@ function saveSettings() {
 }
 
 function t(key, arg) {
-  const dict = {
-    ...I18N.fr,
-    ...I18N_SIM.fr,
-    ...(I18N[S.lang] || {}),
-    ...(I18N_SIM[S.lang] || {})
-  };
-  const val = dict[key];
+  const L = S.lang;
+  if (t.lang !== L) {
+    t.lang = L;
+    t.dict = {
+      ...I18N.fr, ...I18N_SIM.fr, ...I18N_NEW.fr,
+      ...(L === 'fr' ? {} : { ...I18N.en, ...I18N_SIM.en, ...I18N_NEW.en }),
+      ...(I18N[L] || {}), ...(I18N_SIM[L] || {}), ...(I18N_NEW[L] || {}), ...(I18N_MORE[L] || {})
+    };
+  }
+  const val = t.dict[key];
   return typeof val === 'function' ? val(arg) : val;
 }
 
 function catName(cat) {
-  return CATS[cat][S.lang] || CATS[cat].fr;
+  return CATS[cat][S.lang] || CATS[cat].en || CATS[cat].fr;
 }
 
 
@@ -1470,6 +1838,7 @@ const state = {
 let favs = loadJSON(STORE.favs, []);
 let historyList = loadJSON(STORE.history, []);
 let alerted = loadJSON(STORE.alerted, {});
+let visited = loadJSON(STORE.visited, {});
 
 
 /* =========================================================
@@ -1519,7 +1888,8 @@ function fmtDist(m) {
   if (m < 1000) return `${Math.max(10, Math.round(m / 10) * 10)} m`;
   const raw = m / 1000;
   const km = Number.isInteger(raw) || m >= 10000 ? String(Math.round(raw)) : raw.toFixed(1);
-  return `${S.lang === 'fr' ? km.replace('.', ',') : km} km`;
+  const comma = ['fr', 'es', 'de', 'it'].includes(S.lang);
+  return `${comma ? km.replace('.', ',') : km} km`;
 }
 
 function walkMinutes(m) {
@@ -1542,6 +1912,15 @@ function sparql(query, timeout = 25000) {
   const url = 'https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(query);
   return fetchJSON(url, {}, timeout);
 }
+/* Nominatim (OpenStreetMap) : une requête par seconde maximum, comme demandé par le service */
+let nominatimLast = 0;
+async function nominatimJSON(url, timeout = 12000) {
+  const now = Date.now();
+  const wait = nominatimLast + 1100 - now;
+  nominatimLast = Math.max(now, nominatimLast + 1100);
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  return fetchJSON(url, {}, timeout);
+}
 
 function isIOS() {
   return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -1561,10 +1940,10 @@ function yearOf(iso) {
    CLASSEMENT DES LIEUX PAR CATÉGORIE
    ========================================================= */
 const RX = {
-  religion: /(église|eglise|cathédrale|cathedrale|basilique|chapelle|mosquée|mosquee|synagogue|temple|abbaye|monastère|monastere|couvent|prieuré|prieure|sanctuaire|church|cathedral|basilica|chapel|mosque|abbey|monastery|priory|shrine|convent)/i,
-  culture:  /(musée|musee|museum|galerie|gallery|théâtre|theatre|theater|opéra|opera|bibliothèque|bibliotheque|library|salle de concert|concert hall|centre culturel|cultural centre|fondation|foundation|exposition|exhibition)/i,
-  nature:   /(parc|jardin|square|bois|forêt|foret|lac|étang|etang|rivière|riviere|cascade|colline|montagne|mont |île|ile |plage|réserve naturelle|reserve naturelle|belvédère|belvedere|panorama|park|garden|forest|lake|pond|river|waterfall|hill|mountain|island|beach|nature reserve|viewpoint|arboretum|grotte|cave)/i,
-  curio:    /(fontaine|fountain|statue|sculpture|œuvre|oeuvre|street art|fresque|fresco|mural|cadran solaire|sundial|horloge|clock|curiosité|curiosite|cimetière|cimetiere|cemetery|obélisque|obelisque|obelisk|zoo|aquarium)/i
+  religion: /(église|eglise|cathédrale|cathedrale|basilique|chapelle|mosquée|mosquee|synagogue|temple|abbaye|monastère|monastere|couvent|prieuré|prieure|sanctuaire|church|cathedral|basilica|chapel|mosque|abbey|monastery|priory|shrine|convent|iglesia|catedral|basílica|capilla|mezquita|sinagoga|monasterio|kirche|\bdom\b|kapelle|moschee|kloster|chiesa|cattedrale|cappella|moschea|monastero|abbazia|santuario|كنيسة|مسجد|كاتدرائية|دير|جامع)/i,
+  culture:  /(musée|musee|museum|galerie|gallery|théâtre|theatre|theater|opéra|opera|bibliothèque|bibliotheque|library|salle de concert|concert hall|centre culturel|cultural centre|fondation|foundation|exposition|exhibition|museo|teatro|biblioteca|galería|galleria|bibliothek|kunsthalle|متحف|مسرح|مكتبة)/i,
+  nature:   /(parc|jardin|square|bois|forêt|foret|lac|étang|etang|rivière|riviere|cascade|colline|montagne|mont |île|ile |plage|réserve naturelle|reserve naturelle|belvédère|belvedere|panorama|park|garden|forest|lake|pond|river|waterfall|hill|mountain|island|beach|nature reserve|viewpoint|arboretum|grotte|cave|parque|jardín|bosque|lago|río|cascada|playa|mirador|garten|wald|fluss|wasserfall|strand|aussichtspunkt|parco|giardino|bosco|fiume|spiaggia|حديقة|بحيرة|شاطئ|جبل|غابة)/i,
+  curio:    /(fontaine|fountain|statue|sculpture|œuvre|oeuvre|street art|fresque|fresco|mural|cadran solaire|sundial|horloge|clock|curiosité|curiosite|cimetière|cimetiere|cemetery|obélisque|obelisque|obelisk|zoo|aquarium|fuente|estatua|escultura|cementerio|brunnen|skulptur|friedhof|fontana|statua|scultura|cimitero|نافورة|تمثال|مقبرة)/i
 };
 
 const RX_EXCLUDE_DESC = /^(commune|ancienne commune|ville|city|town|village|hameau|quartier|arrondissement|canton|département|departement|région|region|district|neighbourhood|neighborhood|human settlement|station|gare|ligne|rue|avenue|boulevard|street|road|route|école|ecole|lycée|lycee|collège|college|université|universite|university|school|établissement|etablissement|hôpital|hopital|hospital|clinique|clinic|stade|stadium|gymnase|piscine|entreprise|société|societe|company|business|ambassade|embassy|banque|bank|immeuble de bureaux|office building|centre commercial|shopping|aéroport|aeroport|airport|parking|cinéma|cinema|magasin|store|restaurant|hôtel 4|hôtel de luxe|hotel in|club de|football club|association)/i;
@@ -1636,8 +2015,9 @@ function osmTypeKey(tags) {
 
 function typeLabel(it) {
   if (!it.tags) return '';
-  const key = osmTypeKey(it.tags);
-  return (TYPE_LABELS[S.lang] || TYPE_LABELS.fr)[key] || '';
+  const dict = TYPE_LABELS[S.lang];
+  if (!dict) return '';
+  return dict[osmTypeKey(it.tags)] || '';
 }
 
 
@@ -1650,20 +2030,39 @@ async function fetchPlaceName(lat, lon) {
   $('placeName').textContent = t('locating');
   $('placeSub').textContent = '';
   try {
-    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1` +
-                `&lat=${lat}&lon=${lon}&accept-language=${S.lang}`;
-    const j = await fetchJSON(url, {}, 12000);
-    const a = j.address || {};
-    const main = a.tourism || a.attraction || a.historic || a.road || a.pedestrian || a.square ||
-                 a.neighbourhood || a.suburb || a.village || a.town || a.city || j.name || t('unknownPlace');
-    const subParts = [
-      a.neighbourhood || a.quarter || a.suburb,
-      a.city || a.town || a.village || a.municipality
-    ].filter(p => p && p !== main);
-    $('placeName').textContent = main;
-    $('placeSub').textContent = [...new Set(subParts)].join(', ');
+    const key = `${S.lang}:${lat.toFixed(3)},${lon.toFixed(3)}`;
+    const cache = loadJSON(STORE.places, {});
+    let place = cache[key];
+
+    if (!place) {
+      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1` +
+                  `&lat=${lat}&lon=${lon}&accept-language=${S.lang}`;
+      const j = await nominatimJSON(url);
+      const a = j.address || {};
+      const main = a.tourism || a.attraction || a.historic || a.road || a.pedestrian || a.square ||
+                   a.neighbourhood || a.suburb || a.village || a.town || a.city || j.name || t('unknownPlace');
+      const subParts = [
+        a.neighbourhood || a.quarter || a.suburb,
+        a.city || a.town || a.village || a.municipality
+      ].filter(p => p && p !== main);
+      place = { main, sub: [...new Set(subParts)].join(', '), time: Date.now() };
+
+      // Cache des noms (200 maximum) pour ne pas redemander le même endroit
+      cache[key] = place;
+      const keys = Object.keys(cache);
+      if (keys.length > 200) {
+        keys.sort((x, y) => cache[x].time - cache[y].time)
+            .slice(0, keys.length - 200)
+            .forEach(k => delete cache[k]);
+      }
+      saveJSON(STORE.places, cache);
+    }
+
+    $('placeName').textContent = place.main;
+    $('placeSub').textContent = place.sub;
   } catch (e) {
-    $('placeName').textContent = t('unknownPlace');
+    const zone = findZone(lat, lon);
+    $('placeName').textContent = zone ? zone.name : t('unknownPlace');
   }
 }
 
@@ -1918,6 +2317,103 @@ function readCache(lat, lon) {
 function writeCache(lat, lon, items) {
   saveJSON(STORE.cache, { lat, lon, radius: S.radius, lang: S.lang, time: Date.now(), items });
 }
+/* =========================================================
+   HORS CONNEXION (zones enregistrées sur le téléphone)
+   ========================================================= */
+function loadZones() {
+  return loadJSON(STORE.zones, []);
+}
+function findZone(lat, lon) {
+  const here = { lat, lon };
+  return loadZones().find(z => z.lang === S.lang && haversine(here, z) <= z.radius * 0.6) || null;
+}
+function offlineSummary(id) {
+  for (const z of loadZones()) {
+    if (z.summaries && z.summaries[id]) return z.summaries[id];
+  }
+  return '';
+}
+function deleteZone(id) {
+  saveJSON(STORE.zones, loadZones().filter(z => z.id !== id));
+}
+async function downloadZone(btn) {
+  if (!state.loaded || !state.center) {
+    showToast('📥', t('offlineNeedScan'), '');
+    return null;
+  }
+
+  const items = state.items.map(it => ({
+    id: it.id, src: it.src, name: it.name, lat: it.lat, lon: it.lon,
+    desc: it.desc || '', thumb: it.thumb || null, qid: it.qid || null,
+    wiki: it.wiki || null, cat: it.cat, tags: it.tags || null,
+    sl: it.sl != null ? it.sl : null, person: it.person || null
+  }));
+
+  // Résumés Wikipédia : 20 lieux par requête
+  const withWiki = items.filter(it => it.wiki).slice(0, 120);
+  const groups = {};
+  withWiki.forEach(it => { (groups[it.wiki.lang] = groups[it.wiki.lang] || []).push(it); });
+
+  const summaries = {};
+  let done = 0;
+
+  for (const lang in groups) {
+    const list = groups[lang];
+    for (let i = 0; i < list.length; i += 20) {
+      const batch = list.slice(i, i + 20);
+      const titles = batch.map(it => it.wiki.title).join('|');
+      const url = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*` +
+                  `&prop=extracts&exintro=1&explaintext=1&exsentences=3&exlimit=20&redirects=1` +
+                  `&titles=${encodeURIComponent(titles)}`;
+      try {
+        const j = await fetchJSON(url, {}, 20000);
+        const q = j.query || {};
+        const alias = {};
+        (q.normalized || []).forEach(n => { alias[n.from] = n.to; });
+        (q.redirects || []).forEach(n => { alias[n.from] = n.to; });
+        const byTitle = {};
+        Object.values(q.pages || {}).forEach(p => { byTitle[p.title] = p.extract || ''; });
+        for (const it of batch) {
+          let title = it.wiki.title;
+          title = alias[title] || title;
+          title = alias[title] || title;
+          if (byTitle[title]) summaries[it.id] = shortText(byTitle[title]);
+        }
+      } catch (e) {
+        /* on garde ce qui a déjà été téléchargé */
+      }
+      done += batch.length;
+      if (btn) btn.textContent = `📥 ${Math.round(done / withWiki.length * 100)} %`;
+    }
+  }
+
+  const zone = {
+    id: Date.now(),
+    name: $('placeName').textContent,
+    lat: state.center.lat,
+    lon: state.center.lon,
+    radius: S.radius,
+    lang: S.lang,
+    time: Date.now(),
+    items,
+    summaries
+  };
+
+  const zones = [zone, ...loadZones().filter(z => z.lang !== zone.lang || haversine(z, zone) > 300)].slice(0, 5);
+
+  try {
+    localStorage.setItem(STORE.zones, JSON.stringify(zones));
+    return true;
+  } catch (e) {
+    // Mémoire pleine : on garde seulement la nouvelle zone
+    try {
+      localStorage.setItem(STORE.zones, JSON.stringify([zone]));
+      return true;
+    } catch (e2) {
+      return false;
+    }
+  }
+}
 
 
 /* =========================================================
@@ -2123,7 +2619,11 @@ function renderPOIs(animate) {
     const it = n.it;
     const color = CATS[it.cat].color;
 
-    const outer = svgEl('g', { class: 'poi' + (it.top ? ' top' : ''), role: 'button', tabindex: '0' }, layer);
+    const outer = svgEl('g', {
+      class: 'poi' + (it.top ? ' top' : '') + (isVisited(it.id) ? ' visited' : ''),
+      role: 'button',
+      tabindex: '0'
+    }, layer);
     outer.setAttribute('aria-label', `${it.name}, ${fmtDist(it.d)}`);
     const inner = svgEl('g', { class: animate ? 'poi-enter' : '' }, outer);
     if (animate) inner.style.animationDelay = `${(nodes.length - idx) * 45}ms`;
@@ -2224,6 +2724,13 @@ function attachCompass() {
   window.addEventListener('deviceorientationabsolute', onOrientation);
   window.addEventListener('deviceorientation', onOrientation);
 }
+function detachCompass() {
+  if (!compassStarted) return false;
+  window.removeEventListener('deviceorientationabsolute', onOrientation);
+  window.removeEventListener('deviceorientation', onOrientation);
+  compassStarted = false;
+  return true;
+}
 
 
 /* =========================================================
@@ -2299,6 +2806,16 @@ async function loadAround(lat, lon, force, silent) {
 
   try {
     let items = !force ? readCache(lat, lon) : null;
+    state.offline = false;
+
+    // Pas de réseau : on utilise une zone téléchargée
+    if (!items && navigator.onLine === false) {
+      const zone = findZone(lat, lon);
+      if (zone) {
+        items = zone.items;
+        state.offline = true;
+      }
+    }
 
     if (!items) {
       const R = S.radius, L = S.lang;
@@ -2309,16 +2826,19 @@ async function loadAround(lat, lon, force, silent) {
       ]);
 
       if (wiki.status === 'rejected' && osm.status === 'rejected' && people.status === 'rejected') {
-        throw new Error('network');
+        const zone = findZone(lat, lon);
+        if (!zone) throw new Error('network');
+        items = zone.items;
+        state.offline = true;
+      } else {
+        items = mergePlaces(
+          wiki.status === 'fulfilled' ? wiki.value : [],
+          osm.status === 'fulfilled' ? osm.value : []
+        );
+        await addNotability(items);
+        items = items.concat(people.status === 'fulfilled' ? people.value : []);
+        writeCache(lat, lon, items);
       }
-
-      items = mergePlaces(
-        wiki.status === 'fulfilled' ? wiki.value : [],
-        osm.status === 'fulfilled' ? osm.value : []
-      );
-      await addNotability(items);
-      items = items.concat(people.status === 'fulfilled' ? people.value : []);
-      writeCache(lat, lon, items);
     }
 
     state.items = items;
@@ -2335,8 +2855,9 @@ function refresh(fromWatch, animate) {
   renderPOIs(animate);
   $('listCount').textContent = state.pool.length;
 
-  if (state.shown.length) setMsg(t('hintFound', state.pool.length));
-  else setMsg(t('hintEmpty'));
+  const prefix = state.offline ? `📥 ${t('offlineMode')} · ` : '';
+  if (state.shown.length) setMsg(prefix + t('hintFound', state.pool.length));
+  else setMsg(prefix + t('hintEmpty'));
   $('simTryBtn').hidden = state.shown.length > 0;
 
   if (fromWatch) checkAlerts();
@@ -2381,6 +2902,7 @@ function checkAlerts() {
   cleanAlerted();
   for (const it of state.shown) {
     if (S.alertScope === 'people' && it.cat !== 'people') continue;
+    if (isVisited(it.id)) continue;
     if (it.d <= S.alertDist && !alerted[it.id]) {
       alerted[it.id] = Date.now();
       saveJSON(STORE.alerted, alerted);
@@ -2434,6 +2956,23 @@ function fireAlert(it) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove('show'), 9000);
 }
+function showToast(icon, title, name, onClick) {
+  const toast = $('toast');
+  toast.style.setProperty('--c', 'var(--accent)');
+  toast.innerHTML = `
+    <span class="t-icon">${icon}</span>
+    <span>
+      <span class="t-title">${esc(title)}</span>
+      ${name ? `<span class="t-name">${esc(name)}</span>` : ''}
+    </span>`;
+  toast.onclick = () => {
+    toast.classList.remove('show');
+    if (onClick) onClick();
+  };
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+}
 
 
 /* =========================================================
@@ -2458,6 +2997,8 @@ function pushOverlay(name) {
 
 function hideOverlay(name) {
   if (name === 'sheet') {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    state.speaking = false;
     $('sheet').classList.remove('show');
     $('backdrop').classList.remove('show');
     state.ficheId = null;
@@ -2523,6 +3064,145 @@ function addHistory(it) {
   historyList = [slimItem(it), ...historyList.filter(h => h.id !== it.id)].slice(0, 30);
   saveJSON(STORE.history, historyList);
 }
+function isVisited(id) {
+  return !!visited[id];
+}
+function toggleVisited(it) {
+  if (visited[it.id]) delete visited[it.id];
+  else visited[it.id] = { ...slimItem(it), time: Date.now() };
+  saveJSON(STORE.visited, visited);
+}
+async function shareItem(it) {
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${it.lat},${it.lon}`;
+  const appUrl = location.origin + location.pathname;
+  const text = `${it.name}\n📍 ${mapsUrl}\n\n${t('shareBy')} ${appUrl}`;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: it.name, text });
+    } catch (e) {
+      /* partage annulé */
+    }
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('📋', t('copied'), it.name);
+  } catch (e) {
+    /* presse-papiers indisponible */
+  }
+}
+function setSpeakBtn(on) {
+  const b = $('fSpeak');
+  if (!b) return;
+  b.classList.toggle('on', on);
+  b.querySelector('.act-ico').textContent = on ? '⏹️' : '🔊';
+  b.querySelector('.act-lbl').textContent = t(on ? 'stop' : 'listen');
+}
+function speakFiche(it) {
+  if (!('speechSynthesis' in window)) return;
+
+  if (state.speaking) {
+    speechSynthesis.cancel();
+    state.speaking = false;
+    setSpeakBtn(false);
+    return;
+  }
+
+  const parts = [it.name];
+  if (it.person) parts.push(t('rel_' + it.person.rel) + (it.person.placeName ? ', ' + it.person.placeName : ''));
+  const sum = $('fSummary') ? $('fSummary').textContent.trim() : '';
+  if (sum) parts.push(sum);
+
+  const u = new SpeechSynthesisUtterance(parts.join('. '));
+  u.lang = SPEECH_LANG[S.lang] || 'fr-FR';
+  const voice = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(S.lang));
+  if (voice) u.voice = voice;
+  u.rate = 0.95;
+  u.onend = () => { state.speaking = false; setSpeakBtn(false); };
+  u.onerror = () => { state.speaking = false; setSpeakBtn(false); };
+
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+  state.speaking = true;
+  setSpeakBtn(true);
+}
+/* Lit les horaires OpenStreetMap les plus courants (ex. « Mo-Fr 09:00-18:00; Sa 10:00-17:00 ») */
+function isOpenNow(oh, now = new Date()) {
+  if (!oh) return null;
+  oh = oh.trim();
+  if (oh === '24/7') return true;
+
+  const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  const mondayFirst = i => (i + 6) % 7;
+  const today = mondayFirst(now.getDay());
+  const mins = now.getHours() * 60 + now.getMinutes();
+  let result = null;
+
+  for (const raw of oh.split(';')) {
+    const rule = raw.trim();
+    if (!rule) continue;
+    if (/^(PH|SH)\b/.test(rule)) continue;
+
+    const m = rule.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?,?)+)?\s*(.*)$/);
+    if (!m) return null;
+    const daysPart = m[1];
+    const timePart = (m[2] || '').trim();
+
+    if (daysPart) {
+      const applies = daysPart.split(',').filter(Boolean).some(seg => {
+        const [a, b] = seg.split('-');
+        const A = mondayFirst(DAYS.indexOf(a));
+        const B = mondayFirst(DAYS.indexOf(b || a));
+        return A <= B ? today >= A && today <= B : today >= A || today <= B;
+      });
+      if (!applies) continue;
+    }
+
+    if (/^(off|closed)$/i.test(timePart)) {
+      result = false;
+      continue;
+    }
+
+    let open = false;
+    for (const r of timePart.split(',')) {
+      const tm = r.trim().match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/);
+      if (!tm) return null;
+      const start = +tm[1] * 60 + +tm[2];
+      let end = +tm[3] * 60 + +tm[4];
+      if (end <= start) end += 1440;
+      if ((mins >= start && mins < end) || (mins + 1440 >= start && mins + 1440 < end)) open = true;
+    }
+    result = open;
+  }
+  return result;
+}
+function practicalInfo(it) {
+  const tg = it.tags || {};
+  const chips = [];
+
+  if (tg.opening_hours) {
+    const open = isOpenNow(tg.opening_hours);
+    if (open === true) chips.push(`<span class="info-chip ok">🕒 ${esc(t('openNow'))}</span>`);
+    else if (open === false) chips.push(`<span class="info-chip ko">🕒 ${esc(t('closedNow'))}</span>`);
+    else {
+      const oh = tg.opening_hours.length > 28 ? tg.opening_hours.slice(0, 27) + '…' : tg.opening_hours;
+      chips.push(`<span class="info-chip">🕒 ${esc(oh)}</span>`);
+    }
+  }
+
+  if (tg.fee === 'no') chips.push(`<span class="info-chip ok">🎟️ ${esc(t('free'))}</span>`);
+  else if (tg.fee === 'yes') chips.push(`<span class="info-chip">🎟️ ${esc(t('paid'))}</span>`);
+
+  if (tg.wheelchair === 'yes') chips.push(`<span class="info-chip ok">♿ ${esc(t('wheelchair'))}</span>`);
+  else if (tg.wheelchair === 'limited') chips.push(`<span class="info-chip">♿ ${esc(t('wheelchairLimited'))}</span>`);
+
+  return chips.length ? `<div class="fiche-info">${chips.join('')}</div>` : '';
+}
+function actBtn(id, icon, label, extra = '') {
+  return `<button class="act-btn ${extra}" id="${id}"><span class="act-ico">${icon}</span><span class="act-lbl">${esc(label)}</span></button>`;
+}
 
 function routeUrl(it) {
   const app = S.routeApp === 'auto' ? (isIOS() ? 'apple' : 'google') : S.routeApp;
@@ -2542,6 +3222,8 @@ function shortText(text, maxSentences = 3, maxChars = 420) {
 }
 
 function openFiche(it) {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  state.speaking = false;
   addHistory(it);
   state.ficheId = it.id;
   const c = CATS[it.cat];
@@ -2576,18 +3258,22 @@ function openFiche(it) {
   const html = `
     <div class="fiche">
       <div class="fiche-photo" id="fPhoto">
-        ${it.thumb ? `<img src="${esc(it.thumb)}" alt="" loading="lazy">` : `<span class="ph">${c.icon}</span>`}
+        ${it.thumb ? `<img src="${esc(it.thumb)}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<span class="ph">${c.icon}</span>`}
       </div>
       <span class="chip" style="--c:${c.color}">${c.icon} ${esc(type || catName(it.cat))}</span>
       <h2>${esc(it.name)}</h2>
       ${d != null ? `<div class="fiche-meta"><span>📏 ${esc(fmtDist(d))}</span><span>🚶 ${esc(t('walkTime', walkMinutes(d)))}</span></div>` : ''}
+      ${practicalInfo(it)}
       ${personHtml}
       <div class="fiche-summary" id="fSummary">${summaryHtml}</div>
       <button class="btn-primary" id="fRoute">🧭 ${esc(t('route'))}</button>
-      <div class="btn-row">
-        ${it.wiki ? `<button class="btn-sec" id="fMore">📖 ${esc(t('more'))}</button>` : ''}
-        <button class="btn-sec" id="fMap">🗺️ ${esc(t('map'))}</button>
-        <button class="btn-sec ${isFav(it.id) ? 'on' : ''}" id="fFav">${isFav(it.id) ? '★ ' + esc(t('favOn')) : '☆ ' + esc(t('fav'))}</button>
+      <div class="act-row">
+        ${it.wiki ? actBtn('fMore', '📖', t('article')) : ''}
+        ${'speechSynthesis' in window ? actBtn('fSpeak', '🔊', t('listen')) : ''}
+        ${actBtn('fMap', '🗺️', t('map'))}
+        ${actBtn('fVisit', isVisited(it.id) ? '✅' : '☑️', t(isVisited(it.id) ? 'visitedOn' : 'visited'), isVisited(it.id) ? 'on-green' : '')}
+        ${actBtn('fFav', isFav(it.id) ? '★' : '☆', t('fav'), isFav(it.id) ? 'on' : '')}
+        ${actBtn('fShare', '📤', t('share'))}
       </div>
     </div>`;
 
@@ -2599,7 +3285,18 @@ function openFiche(it) {
     toggleFav(it);
     const on = isFav(it.id);
     $('fFav').classList.toggle('on', on);
-    $('fFav').textContent = on ? '★ ' + t('favOn') : '☆ ' + t('fav');
+    $('fFav').querySelector('.act-ico').textContent = on ? '★' : '☆';
+  };
+  const speakBtn = $('fSpeak');
+  if (speakBtn) speakBtn.onclick = () => speakFiche(it);
+  $('fShare').onclick = () => shareItem(it);
+  $('fVisit').onclick = () => {
+    toggleVisited(it);
+    const on = isVisited(it.id);
+    $('fVisit').classList.toggle('on-green', on);
+    $('fVisit').querySelector('.act-ico').textContent = on ? '✅' : '☑️';
+    $('fVisit').querySelector('.act-lbl').textContent = t(on ? 'visitedOn' : 'visited');
+    if (state.loaded) refresh(false, false);
   };
   if (it.wiki) {
     $('fMore').onclick = () => openReader(it);
@@ -2619,12 +3316,12 @@ async function loadSummary(it) {
 
     if (!it.thumb && j.thumbnail && j.thumbnail.source) {
       it.thumb = j.thumbnail.source;
-      $('fPhoto').innerHTML = `<img src="${esc(it.thumb)}" alt="">`;
+      $('fPhoto').innerHTML = `<img src="${esc(it.thumb)}" alt="" onerror="this.style.display='none'">`;
     }
     fitFiche();
   } catch (e) {
     if (state.ficheId === id) {
-      $('fSummary').textContent = it.desc || t('noSummary');
+      $('fSummary').textContent = offlineSummary(it.id) || it.desc || t('noSummary');
       fitFiche();
     }
   }
@@ -2687,7 +3384,7 @@ function fitFiche() {
 /* =========================================================
    ARTICLE COMPLET (seulement si on le demande)
    ========================================================= */
-const STOP_SECTIONS = /^(notes|références|references|notes et références|voir aussi|see also|liens externes|external links|bibliographie|bibliography|further reading|sources|annexes|articles connexes)$/i;
+const STOP_SECTIONS = /^(notes|références|references|notes et références|voir aussi|see also|liens externes|external links|bibliographie|bibliography|further reading|sources|annexes|articles connexes|referencias|véase también|enlaces externos|bibliografía|einzelnachweise|weblinks|literatur|siehe auch|note|voci correlate|collegamenti esterni|bibliografia|المراجع|مراجع|وصلات خارجية|انظر أيضا|انظر أيضًا)$/i;
 
 async function openReader(it) {
   $('readerTitle').textContent = it.name;
@@ -2887,7 +3584,7 @@ function pickerSet(lat, lon, name) {
   $('pickerHint').textContent = '📍 ' + t('locating');
   const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16` +
               `&lat=${lat}&lon=${lon}&accept-language=${S.lang}`;
-  fetchJSON(url, {}, 10000)
+  nominatimJSON(url, 10000)
     .then(j => {
       if (state.pick !== token) return;
       const a = j.address || {};
@@ -2909,7 +3606,7 @@ async function pickerSearch(q) {
   try {
     const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6` +
                 `&q=${encodeURIComponent(q)}&accept-language=${S.lang}`;
-    const res = await fetchJSON(url, {}, 12000);
+    const res = await nominatimJSON(url);
 
     if (!res.length) {
       box.innerHTML = `<p class="small-note">${esc(t('pickNoResult'))}</p>`;
@@ -2966,7 +3663,8 @@ document.addEventListener('click', e => {
   const btn = e.target.closest('[data-fiche]');
   if (!btn) return;
   const id = btn.getAttribute('data-fiche');
-  const it = state.items.find(i => i.id === id) || favs.find(i => i.id === id) || historyList.find(i => i.id === id);
+  const it = state.items.find(i => i.id === id) || favs.find(i => i.id === id) ||
+             historyList.find(i => i.id === id) || visited[id];
   if (it) openFiche(it);
 });
 
@@ -2982,7 +3680,7 @@ function listItemHtml(it, withDist = true) {
     <button class="list-item" data-fiche="${esc(it.id)}">
       <span class="list-dot" style="--c:${c.color}">${c.icon}</span>
       <span class="list-text">
-        <div class="list-name">${it.top ? '<span class="star">★</span> ' : ''}${esc(it.name)}</div>
+        <div class="list-name">${isVisited(it.id) ? '<span class="vis-mark">✓</span> ' : ''}${it.top ? '<span class="star">★</span> ' : ''}${esc(it.name)}</div>
         <div class="list-sub">${esc(sub)}</div>
       </span>
       ${d != null ? `<span class="list-dist">${esc(fmtDist(d))}</span>` : ''}
@@ -3010,6 +3708,7 @@ function openList() {
           <button class="list-map-btn" id="listMap" aria-label="${esc(t('map'))}">🗺️</button>
         </div>
       </div>
+      <button class="btn-sec tour-btn" id="listTour">🚶 ${esc(t('tourBtn'))}</button>
       <div id="listItems"></div>`;
   } else {
     html = `<p class="small-note">${esc(state.loaded ? t('hintEmpty') : t('hintIdle'))}</p>`;
@@ -3039,6 +3738,7 @@ function openList() {
   };
 
   $('listMap').onclick = () => openMap(null);
+  $('listTour').onclick = openTour;
 }
 function renderListTools() {
   const counts = {};
@@ -3075,6 +3775,102 @@ function renderListItems() {
   let items = state.pool.filter(it => state.listFilter === 'all' || it.cat === state.listFilter);
   if (state.listSort === 'dist') items = items.slice().sort((a, b) => a.d - b.d);
   $('listItems').innerHTML = items.map(it => listItemHtml(it)).join('');
+}
+/* =========================================================
+   PARCOURS DU JOUR
+   ========================================================= */
+function buildTour(n) {
+  const start = { lat: state.pos.lat, lon: state.pos.lon };
+  const picks = state.pool
+    .filter(it => (state.listFilter === 'all' || it.cat === state.listFilter) && !isVisited(it.id))
+    .slice(0, n);
+
+  // Ordre : toujours le lieu le plus proche ensuite
+  const order = [];
+  const rest = picks.slice();
+  let cur = start;
+  while (rest.length) {
+    let best = 0, bestD = Infinity;
+    rest.forEach((p, i) => {
+      const dd = haversine(cur, p);
+      if (dd < bestD) { bestD = dd; best = i; }
+    });
+    cur = rest.splice(best, 1)[0];
+    order.push(cur);
+  }
+
+  // Amélioration : on inverse des morceaux du trajet tant que ça raccourcit
+  const pathLen = arr => {
+    let s = 0, prev = start;
+    for (const p of arr) { s += haversine(prev, p); prev = p; }
+    return s;
+  };
+  let improved = true;
+  while (improved) {
+    improved = false;
+    for (let i = 0; i < order.length - 1; i++) {
+      for (let k = i + 1; k < order.length; k++) {
+        const cand = order.slice(0, i).concat(order.slice(i, k + 1).reverse(), order.slice(k + 1));
+        if (pathLen(cand) + 1 < pathLen(order)) {
+          order.splice(0, order.length, ...cand);
+          improved = true;
+        }
+      }
+    }
+  }
+
+  const dist = pathLen(order) * 1.25; // les rues ne sont pas en ligne droite
+  return { start, order, dist, minutes: Math.max(1, Math.round(dist / 75)) };
+}
+function tourUrl(tour) {
+  const origin = `${tour.start.lat},${tour.start.lon}`;
+  const stops = tour.order.map(p => `${p.lat},${p.lon}`);
+  const dest = stops.pop();
+  const wp = stops.length ? `&waypoints=${encodeURIComponent(stops.join('|'))}` : '';
+  return `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}${wp}&travelmode=walking`;
+}
+function openTour() {
+  state.tourN = state.tourN || 4;
+  const tour = buildTour(state.tourN);
+  let html;
+
+  if (!tour.order.length) {
+    html = `
+      <p class="small-note">${esc(t('tourNone'))}</p>
+      <button class="link-btn" id="tourBack">← ${esc(t('list'))}</button>`;
+  } else {
+    html = `
+      <p class="small-note" style="margin-top:0">${esc(t('tourIntro'))}</p>
+      <div class="opt-label">${esc(t('tourStops'))}</div>
+      <div class="seg" id="tourN">
+        ${[3, 4, 5].map(n => `<button data-n="${n}" class="${n === state.tourN ? 'active' : ''}">${n}</button>`).join('')}
+      </div>
+      <div class="tour-sum">🚶 ${esc(t('tourSum', { d: fmtDist(tour.dist), m: tour.minutes }))}</div>
+      <div class="tour-start">📍 ${esc(S.sim ? S.sim.name : t('youAreHere'))}</div>
+      ${tour.order.map((it, i) => `
+        <button class="list-item" data-fiche="${esc(it.id)}">
+          <span class="list-dot tour-num" style="--c:${CATS[it.cat].color}">${i + 1}</span>
+          <span class="list-text">
+            <div class="list-name">${CATS[it.cat].icon} ${esc(it.name)}</div>
+            <div class="list-sub">${esc(it.person ? t('rel_' + it.person.rel) : (typeLabel(it) || catName(it.cat)))}</div>
+          </span>
+        </button>`).join('')}
+      <button class="btn-primary" id="tourGo" style="margin-top:8px">🧭 ${esc(t('tourGo'))}</button>
+      <button class="link-btn" id="tourBack">← ${esc(t('list'))}</button>`;
+  }
+
+  openSheet(t('tourTitle'), html);
+
+  $('tourBack').onclick = openList;
+  const nSeg = $('tourN');
+  if (nSeg) nSeg.onclick = e => {
+    const b = e.target.closest('[data-n]');
+    if (!b) return;
+    state.tourN = Number(b.dataset.n);
+    openTour();
+  };
+  const go = $('tourGo');
+  if (go) go.onclick = () => window.open(tourUrl(tour), '_blank');
 }
 
 
@@ -3130,7 +3926,10 @@ function openOptions() {
       <div class="opt-title">${esc(t('secDisplay'))}</div>
       <div class="opt-card">
         <div class="opt-row"><div class="opt-label">${esc(t('optLang'))}</div>
-          ${seg('lang', [{ v: 'fr', l: 'Français' }, { v: 'en', l: 'English' }])}</div>
+          ${seg('lang', [
+            { v: 'fr', l: 'Français' }, { v: 'en', l: 'English' }, { v: 'es', l: 'Español' },
+            { v: 'de', l: 'Deutsch' }, { v: 'it', l: 'Italiano' }, { v: 'ar', l: 'العربية' }
+          ])}</div>
         <div class="opt-row"><div class="opt-label">${esc(t('optText'))}</div>
           ${seg('textSize', [{ v: 'normal', l: t('tNormal') }, { v: 'large', l: t('tLarge') }, { v: 'xl', l: t('tXL') }])}</div>
         <div class="opt-row"><div class="opt-label">${esc(t('optTheme'))}</div>
@@ -3171,6 +3970,27 @@ function openOptions() {
     </div>
 
     <div class="opt-section">
+      <div class="opt-title">📥 ${esc(t('secOffline'))}</div>
+      <div class="opt-card">
+        <div class="opt-row">
+          <p class="small-note" style="margin:0 0 10px">${esc(t('offlineNote'))}</p>
+          <button class="btn-sec" id="zoneDl" style="width:100%">📥 ${esc(t('offlineDownload', fmtDist(S.radius)))}</button>
+        </div>
+        ${loadZones().length ? `
+        <div class="opt-row">
+          <div class="opt-label">${esc(t('offlineZones'))}</div>
+          ${loadZones().map(z => `
+            <div class="zone-row">
+              <span class="zone-name">📥 ${esc(z.name)}
+                <span class="list-sub"> · ${esc(fmtDist(z.radius))} · ${esc(new Date(z.time).toLocaleDateString(S.lang))}</span>
+              </span>
+              <button class="close-btn" data-zone-del="${z.id}" aria-label="×">×</button>
+            </div>`).join('')}
+        </div>` : ''}
+      </div>
+    </div>
+
+    <div class="opt-section">
       <div class="opt-title">${esc(t('optCats'))}</div>
       <div class="opt-card">${catsHtml}</div>
     </div>
@@ -3200,7 +4020,11 @@ function openOptions() {
 
     <div class="opt-section">
       <div class="opt-title">${esc(t('secMine'))}</div>
-      <div class="opt-label" style="margin:4px 4px 8px">★ ${esc(t('favorites'))}</div>
+      <div class="opt-label" style="margin:4px 4px 8px">📒 ${esc(t('carnet'))} · ${esc(t('carnetCount', Object.keys(visited).length))}</div>
+      ${Object.keys(visited).length
+        ? Object.values(visited).sort((a, b) => b.time - a.time).slice(0, 30).map(v => listItemHtml(v)).join('')
+        : `<p class="small-note">${esc(t('none'))}</p>`}
+      <div class="opt-label" style="margin:16px 4px 8px">★ ${esc(t('favorites'))}</div>
       ${favHtml}
       <div class="opt-label" style="margin:16px 4px 8px">🕘 ${esc(t('history'))}</div>
       ${histHtml}
@@ -3270,6 +4094,19 @@ function bindOptions() {
   body.querySelectorAll('[data-sim]').forEach(b => {
     b.onclick = () => setSim(S.simRecent[Number(b.dataset.sim)]);
   });
+  const zoneDl = $('zoneDl');
+  if (zoneDl) zoneDl.onclick = async () => {
+    zoneDl.disabled = true;
+    const ok = await downloadZone(zoneDl);
+    if (ok !== null) showToast('📥', t(ok ? 'offlineDone' : 'offlineFail'), ok ? $('placeName').textContent : '');
+    if ($('sheet').classList.contains('show') && $('zoneDl')) openOptionsInPlace();
+  };
+  body.querySelectorAll('[data-zone-del]').forEach(b => {
+    b.onclick = () => {
+      deleteZone(Number(b.dataset.zoneDel));
+      openOptionsInPlace();
+    };
+  });
 }
 
 function openOptionsInPlace() {
@@ -3330,6 +4167,7 @@ mqDark.addEventListener && mqDark.addEventListener('change', () => {
 
 function applyLang() {
   document.documentElement.lang = S.lang;
+  document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i18n]').forEach(el => {
     el.textContent = t(el.dataset.i18n);
   });
@@ -3437,6 +4275,19 @@ function init() {
   });
   window.addEventListener('resize', () => {
     if (state.ficheId) fitFiche();
+  });
+  // Économie de batterie : GPS et boussole en pause quand l'appli n'est pas à l'écran
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopWatch();
+      state.compassPaused = detachCompass();
+    } else {
+      if (state.compassPaused) {
+        state.compassPaused = false;
+        attachCompass();
+      }
+      if (state.loaded && S.autoUpdate && !S.sim) startWatch();
+    }
   });
 
   // Position simulée : on lance directement ; sinon, si la localisation est déjà autorisée, on lance tout de suite

@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a1020">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -63,6 +63,9 @@ html[data-theme="light"] {
 html {
   font-size: var(--fs);
   background: var(--bg);
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -75,6 +78,10 @@ body {
     radial-gradient(1200px 600px at 50% -10%, rgba(20, 184, 166, 0.10), transparent 60%),
     var(--bg);
   overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 button {
@@ -83,6 +90,15 @@ button {
   border: none;
   background: none;
   cursor: pointer;
+}
+input, textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+img {
+  -webkit-user-drag: none;
+  user-drag: none;
 }
 
 /* =========================================================
@@ -916,6 +932,71 @@ button {
   font-weight: 700;
 }
 .btn-primary[disabled] { opacity: 0.45; }
+/* =========================================================
+   LISTE : FILTRES ET TRI
+   ========================================================= */
+.list-tools {
+  position: sticky;
+  top: -4px;
+  z-index: 2;
+  margin: 0 -20px 10px;
+  padding: 6px 20px 10px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
+}
+.filter-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+.fchip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s;
+}
+.fchip.active {
+  border-color: var(--c, var(--accent));
+  background: color-mix(in srgb, var(--c, var(--accent)) 22%, transparent);
+}
+.fchip .fdot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--c);
+  flex-shrink: 0;
+}
+.fchip .fcount {
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.list-sort {
+  margin-top: 8px;
+  flex-wrap: nowrap;
+}
+.list-sort .list-map-btn {
+  flex: 0 0 56px;
+  min-width: 56px;
+  font-size: 1.2rem;
+}
 </style>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <meta property="og:title" content="Touristour">
@@ -1246,7 +1327,7 @@ const I18N = {
     legend5: 'The outline colour shows the type of place:'
   }
 };
-/* Textes du mode simulation */
+/* Textes ajoutés (simulation, liste) */
 const I18N_SIM = {
   fr: {
     simActive: 'Position simulée',
@@ -1261,7 +1342,10 @@ const I18N_SIM = {
     pickSearch: 'Ville, monument, adresse…',
     pickHint: 'Cherchez un lieu ou touchez la carte',
     pickOk: 'Valider cet endroit',
-    pickNoResult: 'Aucun résultat. Essayez un autre nom.'
+    pickNoResult: 'Aucun résultat. Essayez un autre nom.',
+    filterAll: 'Tout',
+    sortBest: 'Incontournables',
+    sortNear: 'Plus proches'
   },
   en: {
     simActive: 'Simulated location',
@@ -1276,7 +1360,10 @@ const I18N_SIM = {
     pickSearch: 'City, landmark, address…',
     pickHint: 'Search for a place or tap the map',
     pickOk: 'Confirm this place',
-    pickNoResult: 'No results. Try another name.'
+    pickNoResult: 'No results. Try another name.',
+    filterAll: 'All',
+    sortBest: 'Must-sees',
+    sortNear: 'Closest'
   }
 };
 
@@ -2518,6 +2605,7 @@ function openFiche(it) {
     $('fMore').onclick = () => openReader(it);
     loadSummary(it);
   }
+  requestAnimationFrame(fitFiche);
 }
 
 async function loadSummary(it) {
@@ -2533,9 +2621,66 @@ async function loadSummary(it) {
       it.thumb = j.thumbnail.source;
       $('fPhoto').innerHTML = `<img src="${esc(it.thumb)}" alt="">`;
     }
+    fitFiche();
   } catch (e) {
-    if (state.ficheId === id) $('fSummary').textContent = it.desc || t('noSummary');
+    if (state.ficheId === id) {
+      $('fSummary').textContent = it.desc || t('noSummary');
+      fitFiche();
+    }
   }
+}
+/* La petite fiche tient toujours sur un seul écran, sans défilement */
+function fitFiche() {
+  const body = $('sheetBody');
+  const photo = $('fPhoto');
+  const sum = $('fSummary');
+  const title = body.querySelector('.fiche h2');
+  if (!photo || !sum || !title) return;
+
+  // On repart de la taille normale
+  photo.style.height = '';
+  title.style.fontSize = '';
+  sum.style.fontSize = '';
+  sum.style.display = '';
+  sum.style.webkitBoxOrient = '';
+  sum.style.webkitLineClamp = '';
+  sum.style.overflow = '';
+
+  const over = () => body.scrollHeight - body.clientHeight;
+
+  // 1. Photo plus petite
+  let ph = 190;
+  while (over() > 1 && ph > 100) {
+    ph -= 10;
+    photo.style.height = ph + 'px';
+  }
+
+  // 2. Texte du résumé plus petit
+  let fs = 1.05;
+  while (over() > 1 && fs > 0.84) {
+    fs = +(fs - 0.03).toFixed(2);
+    sum.style.fontSize = fs + 'rem';
+  }
+
+  // 3. Titre plus petit
+  let ts = 1.5;
+  while (over() > 1 && ts > 1.15) {
+    ts = +(ts - 0.05).toFixed(2);
+    title.style.fontSize = ts + 'rem';
+  }
+
+  // 4. Dernier recours : le résumé est coupé proprement (la suite est dans « En savoir plus »)
+  const excess = over();
+  if (excess > 1) {
+    const lh = parseFloat(getComputedStyle(sum).lineHeight) || 20;
+    const lines = Math.max(2, Math.floor((sum.offsetHeight - excess) / lh));
+    sum.style.display = '-webkit-box';
+    sum.style.webkitBoxOrient = 'vertical';
+    sum.style.webkitLineClamp = String(lines);
+    sum.style.overflow = 'hidden';
+  }
+
+  body.scrollTop = 0;
 }
 
 
@@ -2844,17 +2989,92 @@ function listItemHtml(it, withDist = true) {
     </button>`;
 }
 
+/* =========================================================
+   LISTE "TOUS LES LIEUX" (filtres par couleur + tri)
+   ========================================================= */
 function openList() {
   let html = '';
+  state.listFilter = state.listFilter || 'all';
+  state.listSort = state.listSort || 'score';
+
   if (state.pool.length) {
-    html += `<button class="btn-sec" id="listMap" style="width:100%;margin-bottom:12px">🗺️ ${esc(t('map'))}</button>`;
-    html += state.pool.map(it => listItemHtml(it)).join('');
+    if (state.listFilter !== 'all' && !state.pool.some(it => it.cat === state.listFilter)) {
+      state.listFilter = 'all';
+    }
+    html = `
+      <div class="list-tools">
+        <div class="filter-row" id="listFilters"></div>
+        <div class="seg list-sort" id="listSort">
+          <button data-sort="score">⭐ ${esc(t('sortBest'))}</button>
+          <button data-sort="dist">📏 ${esc(t('sortNear'))}</button>
+          <button class="list-map-btn" id="listMap" aria-label="${esc(t('map'))}">🗺️</button>
+        </div>
+      </div>
+      <div id="listItems"></div>`;
   } else {
     html = `<p class="small-note">${esc(state.loaded ? t('hintEmpty') : t('hintIdle'))}</p>`;
   }
   openSheet(t('listTitle'), html);
-  const mapBtn = $('listMap');
-  if (mapBtn) mapBtn.onclick = () => openMap(null);
+  if (!state.pool.length) return;
+
+  renderListTools();
+  renderListItems();
+
+  $('listFilters').onclick = e => {
+    const b = e.target.closest('[data-f]');
+    if (!b) return;
+    state.listFilter = b.dataset.f;
+    renderListTools();
+    renderListItems();
+    $('sheetBody').scrollTop = 0;
+  };
+
+  $('listSort').onclick = e => {
+    const b = e.target.closest('[data-sort]');
+    if (!b) return;
+    state.listSort = b.dataset.sort;
+    renderListTools();
+    renderListItems();
+    $('sheetBody').scrollTop = 0;
+  };
+
+  $('listMap').onclick = () => openMap(null);
+}
+function renderListTools() {
+  const counts = {};
+  for (const it of state.pool) counts[it.cat] = (counts[it.cat] || 0) + 1;
+
+  const chips = [
+    `<button class="fchip ${state.listFilter === 'all' ? 'active' : ''}" data-f="all">
+      ${esc(t('filterAll'))} <span class="fcount">${state.pool.length}</span>
+    </button>`
+  ];
+
+  for (const cat of CAT_ORDER) {
+    if (!counts[cat]) continue;
+    const c = CATS[cat];
+    chips.push(`
+      <button class="fchip ${state.listFilter === cat ? 'active' : ''}" data-f="${cat}" style="--c:${c.color}">
+        <span class="fdot"></span>${c.icon} ${esc(catName(cat))} <span class="fcount">${counts[cat]}</span>
+      </button>`);
+  }
+
+  $('listFilters').innerHTML = chips.join('');
+
+  $('listSort').querySelectorAll('[data-sort]').forEach(b => {
+    b.classList.toggle('active', b.dataset.sort === state.listSort);
+  });
+
+  const active = $('listFilters').querySelector('.fchip.active');
+  if (active) {
+    const row = $('listFilters');
+    row.scrollLeft = active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
+  }
+}
+function renderListItems() {
+  let items = state.pool.filter(it => state.listFilter === 'all' || it.cat === state.listFilter);
+  if (state.listSort === 'dist') items = items.slice().sort((a, b) => a.d - b.d);
+  $('listItems').innerHTML = items.map(it => listItemHtml(it)).join('');
 }
 
 
@@ -3203,6 +3423,21 @@ function init() {
     pickerSet(lat, lon, b.dataset.name);
   });
   applySimUI();
+  // Comportement d'application native : pas de zoom de page, pas de menu d'appui long
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(evName => {
+    document.addEventListener(evName, e => {
+      if (!e.target.closest || !e.target.closest('#map, #pickerMap')) e.preventDefault();
+    }, { passive: false });
+  });
+  document.addEventListener('touchmove', e => {
+    if (e.touches.length > 1 && !e.target.closest('#map, #pickerMap')) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('contextmenu', e => {
+    if (!e.target.closest('input, textarea')) e.preventDefault();
+  });
+  window.addEventListener('resize', () => {
+    if (state.ficheId) fitFiche();
+  });
 
   // Position simulée : on lance directement ; sinon, si la localisation est déjà autorisée, on lance tout de suite
   if (S.sim) {

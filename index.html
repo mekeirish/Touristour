@@ -4256,6 +4256,85 @@ async function findLangLink(wiki, lang) {
 }
 // Résumés déjà chargés : une fiche rouverte s'affiche instantanément
 const sumCache = new Map();
+const TT_PROXY = 'https://touristour-worker.mmm1747lb.workers.dev';
+
+(function () {
+  if (window.__ttProxy || typeof window.fetch !== 'function') return;
+  window.__ttProxy = true;
+  const directFetch = window.fetch.bind(window);
+  let proxyDownUntil = 0;
+
+  function roundAround(q) {
+    return q.replace(/around:\s*(\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/g, function (m, r, la, lo) {
+      return 'around:' + r + ',' + Number(la).toFixed(3) + ',' + Number(lo).toFixed(3);
+    });
+  }
+
+  function proxyRoute(url, init) {
+    let u;
+    try { u = new URL(url); } catch (e) { return null; }
+    const method = String((init && init.method) || 'GET').toUpperCase();
+
+    if (u.hostname === 'nominatim.openstreetmap.org' && method === 'GET') {
+      const fmt = u.searchParams.get('format');
+      if (fmt && fmt !== 'jsonv2') return null;
+      if (u.pathname.indexOf('/reverse') === 0) return { url: TT_PROXY + '/reverse' + u.search, init: { method: 'GET' }, wait: 9000 };
+      if (u.pathname.indexOf('/search') === 0) return { url: TT_PROXY + '/search' + u.search, init: { method: 'GET' }, wait: 9000 };
+      return null;
+    }
+
+    if (u.hostname === 'api.mymemory.translated.net' && u.pathname.indexOf('/get') === 0 && method === 'GET') {
+      return { url: TT_PROXY + '/translate' + u.search, init: { method: 'GET' }, wait: 9000 };
+    }
+
+    if (/overpass/i.test(u.hostname) && /\/api\/interpreter/.test(u.pathname)) {
+      let data = '';
+      if (method === 'POST' && init && typeof init.body === 'string') {
+        data = new URLSearchParams(init.body).get('data') || '';
+      } else if (method === 'GET') {
+        data = u.searchParams.get('data') || '';
+      }
+      if (!data) return null;
+      return {
+        url: TT_PROXY + '/overpass',
+        init: {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'data=' + encodeURIComponent(roundAround(data))
+        },
+        wait: 20000
+      };
+    }
+    return null;
+  }
+
+  window.fetch = async function (input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url) ? input.url : String(input);
+    const route = Date.now() < proxyDownUntil ? null : proxyRoute(url, init);
+    if (route) {
+      const outer = init && init.signal;
+      const ctrl = new AbortController();
+      const timer = setTimeout(function () { ctrl.abort(); }, route.wait);
+      const onAbort = function () { ctrl.abort(); };
+      if (outer) {
+        if (outer.aborted) ctrl.abort();
+        else outer.addEventListener('abort', onAbort, { once: true });
+      }
+      try {
+        const res = await directFetch(route.url, Object.assign({}, route.init, { signal: ctrl.signal }));
+        if (res.ok) return res;
+        if (res.status >= 500) proxyDownUntil = Date.now() + 60000;
+      } catch (e) {
+        if (outer && outer.aborted) throw e;
+        proxyDownUntil = Date.now() + 60000;
+      } finally {
+        clearTimeout(timer);
+        if (outer) outer.removeEventListener('abort', onAbort);
+      }
+    }
+    return directFetch(input, init);
+  };
+})();
 async function fetchSummary(wiki) {
   const key = `${wiki.lang}:${wiki.title}`;
   if (sumCache.has(key)) return sumCache.get(key);

@@ -826,6 +826,96 @@ button {
 #toast .t-title, #toast .t-name { display: block; }
 #toast .t-title { font-size: 0.82rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
 #toast .t-name { font-size: 1.05rem; font-weight: 800; }
+/* =========================================================
+   MODE SIMULATION
+   ========================================================= */
+.sim-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 0 0 8px;
+  border-radius: 16px;
+  background: rgba(249, 115, 22, 0.14);
+  border: 2px solid #f97316;
+  font-weight: 800;
+}
+.sim-banner[hidden] { display: none; }
+.sim-exit {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: #f97316;
+  color: #1f0f02;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+#radar.sim .user-dot { fill: #f97316; }
+#radar.sim .user-pulse { fill: #f97316; }
+.sim-try {
+  display: block;
+  margin: 10px auto 0;
+  min-height: 50px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 2px solid #f97316;
+  font-weight: 800;
+}
+.sim-try[hidden] { display: none; }
+.picker-search {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--bg-2);
+  flex-shrink: 0;
+}
+#pickerInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  padding: 0 14px;
+}
+.picker-search button {
+  width: 56px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #04211e;
+  font-size: 1.3rem;
+}
+.picker-results {
+  flex-shrink: 0;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding: 0 14px 6px;
+  background: var(--bg-2);
+}
+.picker-results:empty { display: none; }
+#pickerMap {
+  flex: 1;
+  width: 100%;
+}
+.picker-foot {
+  padding: 12px 14px calc(var(--safe-bottom) + 14px);
+  background: var(--bg-2);
+  border-top: 1px solid var(--line);
+  flex-shrink: 0;
+}
+#pickerHint {
+  text-align: center;
+  margin-bottom: 10px;
+  min-height: 1.3em;
+  font-size: 1rem;
+  color: var(--text);
+  font-weight: 700;
+}
+.btn-primary[disabled] { opacity: 0.45; }
 </style>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <meta property="og:title" content="Touristour">
@@ -887,6 +977,10 @@ button {
       </svg>
     </button>
   </header>
+<div id="simBanner" class="sim-banner" hidden>
+  <span class="sim-text">🧪 <span data-i18n="simActive">Position simulée</span></span>
+  <button id="simExit" class="sim-exit" data-i18n="simExit">Revenir à ma position</button>
+</div>
 
   <section class="place-card" aria-live="polite">
     <div class="place-label" data-i18n="youAreHere">Vous êtes ici</div>
@@ -898,6 +992,7 @@ button {
     <svg id="radar" viewBox="-112 -112 224 224" aria-label="Radar"></svg>
   </section>
   <div id="radarMsg" class="radar-msg" aria-live="polite"></div>
+<button id="simTryBtn" class="sim-try" hidden>🗺️ <span data-i18n="simTry">Essayer un autre endroit</span></button>
 
   <div class="actions">
     <button id="btnMain" class="btn-main"></button>
@@ -950,6 +1045,22 @@ button {
     <div class="fs-title" data-i18n="mapTitle">Carte</div>
   </div>
   <div id="map"></div>
+</div>
+<div id="pickerView" class="fullscreen">
+  <div class="fs-head">
+    <button class="back-btn" id="pickerBack">← <span data-i18n="back">Retour</span></button>
+    <div class="fs-title" data-i18n="pickTitle">Choisir un endroit</div>
+  </div>
+  <form id="pickerSearch" class="picker-search">
+    <input id="pickerInput" type="search" autocomplete="off" enterkeyhint="search">
+    <button type="submit" aria-label="Rechercher">🔍</button>
+  </form>
+  <div id="pickerResults" class="picker-results"></div>
+  <div id="pickerMap"></div>
+  <div class="picker-foot">
+    <div id="pickerHint" class="small-note"></div>
+    <button id="pickerOk" class="btn-primary" disabled>✅ <span data-i18n="pickOk">Valider cet endroit</span></button>
+  </div>
 </div>
 
 <!-- =========================================================
@@ -1135,6 +1246,39 @@ const I18N = {
     legend5: 'The outline colour shows the type of place:'
   }
 };
+/* Textes du mode simulation */
+const I18N_SIM = {
+  fr: {
+    simActive: 'Position simulée',
+    simExit: 'Revenir à ma position',
+    simSection: 'Position simulée',
+    simNote: 'Explorez un autre endroit sans vous déplacer : idéal pour préparer un voyage.',
+    simNow: n => `Vous explorez : ${n}`,
+    simChoose: 'Choisir un endroit sur la carte',
+    simTry: 'Essayer un autre endroit',
+    simRecent: 'Derniers endroits simulés',
+    pickTitle: 'Choisir un endroit',
+    pickSearch: 'Ville, monument, adresse…',
+    pickHint: 'Cherchez un lieu ou touchez la carte',
+    pickOk: 'Valider cet endroit',
+    pickNoResult: 'Aucun résultat. Essayez un autre nom.'
+  },
+  en: {
+    simActive: 'Simulated location',
+    simExit: 'Back to my location',
+    simSection: 'Simulated location',
+    simNote: 'Explore another place without moving: perfect for planning a trip.',
+    simNow: n => `You are exploring: ${n}`,
+    simChoose: 'Choose a place on the map',
+    simTry: 'Try another place',
+    simRecent: 'Recent simulated places',
+    pickTitle: 'Choose a place',
+    pickSearch: 'City, landmark, address…',
+    pickHint: 'Search for a place or tap the map',
+    pickOk: 'Confirm this place',
+    pickNoResult: 'No results. Try another name.'
+  }
+};
 
 
 /* =========================================================
@@ -1155,7 +1299,9 @@ const DEFAULTS = {
   routeApp: 'auto',
   travel: 'walk',
   textSize: 'normal',
-  theme: 'dark'
+  theme: 'dark',
+  sim: null,
+  simRecent: []
 };
 
 const STORE = {
@@ -1197,8 +1343,13 @@ function saveSettings() {
 }
 
 function t(key, arg) {
-  const dict = I18N[S.lang] || I18N.fr;
-  const val = dict[key] !== undefined ? dict[key] : I18N.fr[key];
+  const dict = {
+    ...I18N.fr,
+    ...I18N_SIM.fr,
+    ...(I18N[S.lang] || {}),
+    ...(I18N_SIM[S.lang] || {})
+  };
+  const val = dict[key];
   return typeof val === 'function' ? val(arg) : val;
 }
 
@@ -2005,6 +2156,7 @@ function getPosition() {
 function startWatch() {
   if (state.watchId != null || !navigator.geolocation) return;
   state.watchId = navigator.geolocation.watchPosition(p => {
+    if (S.sim) return;
     state.pos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy };
     if (!state.loaded || state.loading) return;
 
@@ -2036,14 +2188,16 @@ async function scan(force) {
   setMsg(t('hintSearching'));
 
   try {
-    const pos = await getPosition();
+    const pos = S.sim ? { lat: S.sim.lat, lon: S.sim.lon, acc: 0 } : await getPosition();
     state.pos = pos;
-    if (S.autoUpdate) startWatch();
+    if (S.autoUpdate && !S.sim) startWatch();
+    $('simTryBtn').hidden = true;
     await loadAround(pos.lat, pos.lon, force, false);
   } catch (err) {
     if (err && err.code === 1) setMsg(t('errGeo'), true);
     else if (err && (err.code === 2 || err.code === 3)) setMsg(t('errGeoOther'), true);
     else setMsg(t('errNet'), true);
+    if (err && err.code) $('simTryBtn').hidden = false;
   } finally {
     setLoading(false);
   }
@@ -2096,6 +2250,7 @@ function refresh(fromWatch, animate) {
 
   if (state.shown.length) setMsg(t('hintFound', state.pool.length));
   else setMsg(t('hintEmpty'));
+  $('simTryBtn').hidden = state.shown.length > 0;
 
   if (fromWatch) checkAlerts();
   updateMainButton();
@@ -2135,7 +2290,7 @@ function cleanAlerted() {
 }
 
 function checkAlerts() {
-  if (!S.alert) return;
+  if (!S.alert || S.sim) return;
   cleanAlerted();
   for (const it of state.shown) {
     if (S.alertScope === 'people' && it.cat !== 'people') continue;
@@ -2201,7 +2356,10 @@ const overlays = [];
 let zCounter = 100;
 
 function pushOverlay(name) {
-  const el = name === 'sheet' ? $('sheet') : name === 'reader' ? $('reader') : $('mapView');
+  const el = name === 'sheet' ? $('sheet')
+           : name === 'reader' ? $('reader')
+           : name === 'picker' ? $('pickerView')
+           : $('mapView');
   zCounter += 10;
   el.style.zIndex = zCounter;
   if (name === 'sheet') $('backdrop').style.zIndex = zCounter - 1;
@@ -2229,6 +2387,8 @@ function hideOverlay(name) {
     $('reader').classList.remove('show');
   } else if (name === 'map') {
     $('mapView').classList.remove('show');
+  } else if (name === 'picker') {
+    $('pickerView').classList.remove('show');
   }
 }
 
@@ -2237,8 +2397,8 @@ function closeTop() {
 }
 
 window.addEventListener('popstate', () => {
-  const name = overlays.pop();
-  if (name) hideOverlay(name);
+  const depth = (history.state && history.state.overlay) || 0;
+  while (overlays.length > depth) hideOverlay(overlays.pop());
 });
 
 function openSheet(title, html) {
@@ -2281,9 +2441,10 @@ function routeUrl(it) {
   const app = S.routeApp === 'auto' ? (isIOS() ? 'apple' : 'google') : S.routeApp;
   const walk = S.travel === 'walk';
   const dest = `${it.lat},${it.lon}`;
-  if (app === 'apple') return `https://maps.apple.com/?daddr=${dest}&dirflg=${walk ? 'w' : 'd'}`;
+  const from = S.sim ? `${S.sim.lat},${S.sim.lon}` : '';
+  if (app === 'apple') return `https://maps.apple.com/?${from ? `saddr=${from}&` : ''}daddr=${dest}&dirflg=${walk ? 'w' : 'd'}`;
   if (app === 'waze')  return `https://waze.com/ul?ll=${dest}&navigate=yes`;
-  return `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=${walk ? 'walking' : 'driving'}`;
+  return `https://www.google.com/maps/dir/?api=1${from ? `&origin=${from}` : ''}&destination=${dest}&travelmode=${walk ? 'walking' : 'driving'}`;
 }
 
 function shortText(text, maxSentences = 3, maxChars = 420) {
@@ -2516,6 +2677,145 @@ async function openMap(focus) {
     else if (bounds.length === 1) state.map.setView(bounds[0], 16);
   }, 80);
 }
+/* =========================================================
+   MODE SIMULATION : choisir un endroit sur la carte
+   ========================================================= */
+async function openPicker() {
+  $('pickerInput').placeholder = t('pickSearch');
+  $('pickerInput').value = '';
+  $('pickerResults').innerHTML = '';
+  $('pickerHint').textContent = t('pickHint');
+  $('pickerOk').disabled = true;
+  state.pick = null;
+
+  $('pickerView').classList.add('show');
+  pushOverlay('picker');
+
+  try {
+    await ensureLeaflet();
+  } catch (e) {
+    $('pickerHint').textContent = t('errNet');
+    return;
+  }
+
+  if (!state.pickMap) {
+    state.pickMap = L.map('pickerMap', { zoomControl: true });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(state.pickMap);
+    state.pickMap.on('click', e => pickerSet(e.latlng.lat, e.latlng.lng, null));
+  }
+
+  if (state.pickMarker) {
+    state.pickMarker.remove();
+    state.pickMarker = null;
+  }
+
+  const start = S.sim || state.pos || { lat: 48.8566, lon: 2.3522 };
+  const zoom = S.sim || state.pos ? 15 : 5;
+  setTimeout(() => {
+    state.pickMap.invalidateSize();
+    state.pickMap.setView([start.lat, start.lon], zoom);
+  }, 80);
+}
+function pickerSet(lat, lon, name) {
+  state.pick = { lat, lon, name: name || '' };
+  const token = state.pick;
+
+  if (!state.pickMarker) {
+    state.pickMarker = L.circleMarker([lat, lon], {
+      radius: 13, color: '#f97316', weight: 5, fillColor: '#f97316', fillOpacity: 0.35
+    }).addTo(state.pickMap);
+  } else {
+    state.pickMarker.setLatLng([lat, lon]);
+  }
+
+  $('pickerOk').disabled = false;
+
+  if (name) {
+    $('pickerHint').textContent = '📍 ' + name;
+    return;
+  }
+
+  // Nom du point touché (sans bloquer le bouton Valider)
+  $('pickerHint').textContent = '📍 ' + t('locating');
+  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16` +
+              `&lat=${lat}&lon=${lon}&accept-language=${S.lang}`;
+  fetchJSON(url, {}, 10000)
+    .then(j => {
+      if (state.pick !== token) return;
+      const a = j.address || {};
+      const main = j.name || a.tourism || a.road || a.neighbourhood || a.suburb || a.village || a.town || a.city || '';
+      const city = a.city || a.town || a.village || '';
+      token.name = [main, city].filter((v, i, arr) => v && arr.indexOf(v) === i).join(', ');
+      $('pickerHint').textContent = '📍 ' + (token.name || `${lat.toFixed(4)}, ${lon.toFixed(4)}`);
+    })
+    .catch(() => {
+      if (state.pick === token) $('pickerHint').textContent = `📍 ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+    });
+}
+async function pickerSearch(q) {
+  q = String(q || '').trim();
+  if (!q) return;
+  const box = $('pickerResults');
+  box.innerHTML = `<p class="small-note">${esc(t('mainLoading'))}</p>`;
+
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6` +
+                `&q=${encodeURIComponent(q)}&accept-language=${S.lang}`;
+    const res = await fetchJSON(url, {}, 12000);
+
+    if (!res.length) {
+      box.innerHTML = `<p class="small-note">${esc(t('pickNoResult'))}</p>`;
+      return;
+    }
+
+    box.innerHTML = res.map(r => {
+      const short = r.name || String(r.display_name).split(',')[0];
+      return `
+        <button class="list-item" data-lat="${esc(r.lat)}" data-lon="${esc(r.lon)}" data-name="${esc(short)}">
+          <span class="list-dot" style="--c:#f97316">📍</span>
+          <span class="list-text">
+            <div class="list-name">${esc(short)}</div>
+            <div class="list-sub">${esc(r.display_name)}</div>
+          </span>
+        </button>`;
+    }).join('');
+  } catch (e) {
+    box.innerHTML = `<p class="small-note">${esc(t('errNet'))}</p>`;
+  }
+}
+function setSim(p) {
+  if (!p) return;
+  const name = p.name || `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`;
+  S.sim = { lat: p.lat, lon: p.lon, name };
+  S.simRecent = [S.sim, ...(S.simRecent || []).filter(r => haversine(r, S.sim) > 50)].slice(0, 6);
+  saveSettings();
+
+  stopWatch();
+  state.needsRefetch = false;
+  applySimUI();
+  closeAllOverlays();
+  scan(false);
+}
+function exitSim() {
+  S.sim = null;
+  saveSettings();
+  state.needsRefetch = false;
+  applySimUI();
+  closeAllOverlays();
+  scan(false);
+}
+function closeAllOverlays() {
+  if (overlays.length) history.go(-overlays.length);
+}
+function applySimUI() {
+  const on = !!S.sim;
+  $('simBanner').hidden = !on;
+  $('radar').classList.toggle('sim', on);
+  document.querySelector('.place-label').textContent = t(on ? 'simActive' : 'youAreHere');
+}
 
 document.addEventListener('click', e => {
   const btn = e.target.closest('[data-fiche]');
@@ -2631,6 +2931,26 @@ function openOptions() {
     </div>
 
     <div class="opt-section">
+      <div class="opt-title">🧪 ${esc(t('simSection'))}</div>
+      <div class="opt-card">
+        <div class="opt-row">
+          <p class="small-note" style="margin:0 0 10px">${esc(S.sim ? t('simNow', S.sim.name) : t('simNote'))}</p>
+          <button class="btn-sec" id="simChooseBtn" style="width:100%">🗺️ ${esc(t('simChoose'))}</button>
+          ${S.sim ? `<button class="btn-sec" id="simExitBtn" style="width:100%;margin-top:8px">📍 ${esc(t('simExit'))}</button>` : ''}
+        </div>
+        ${(S.simRecent || []).length ? `
+        <div class="opt-row">
+          <div class="opt-label">${esc(t('simRecent'))}</div>
+          ${S.simRecent.map((r, i) => `
+            <button class="list-item" data-sim="${i}">
+              <span class="list-dot" style="--c:#f97316">🧪</span>
+              <span class="list-text"><div class="list-name">${esc(r.name)}</div></span>
+            </button>`).join('')}
+        </div>` : ''}
+      </div>
+    </div>
+
+    <div class="opt-section">
       <div class="opt-title">${esc(t('optCats'))}</div>
       <div class="opt-card">${catsHtml}</div>
     </div>
@@ -2723,6 +3043,13 @@ function bindOptions() {
     saveJSON(STORE.history, historyList);
     openOptionsInPlace();
   };
+  const simChoose = $('simChooseBtn');
+  if (simChoose) simChoose.onclick = openPicker;
+  const simExitBtn = $('simExitBtn');
+  if (simExitBtn) simExitBtn.onclick = exitSim;
+  body.querySelectorAll('[data-sim]').forEach(b => {
+    b.onclick = () => setSim(S.simRecent[Number(b.dataset.sim)]);
+  });
 }
 
 function openOptionsInPlace() {
@@ -2756,7 +3083,7 @@ function onSettingChanged(key) {
       applyHeading();
       break;
     case 'autoUpdate':
-      if (S.autoUpdate && state.loaded) startWatch();
+      if (S.autoUpdate && state.loaded && !S.sim) startWatch();
       else stopWatch();
       break;
   }
@@ -2788,6 +3115,7 @@ function applyLang() {
   });
   $('btnOptions').setAttribute('aria-label', t('options'));
   updateMainButton();
+  applySimUI();
   if (state.loaded) refresh(false, false);
   else setMsg(t('hintIdle'));
   if (state.ringGroup) drawRings();
@@ -2855,9 +3183,31 @@ function init() {
   $('backdrop').addEventListener('click', closeTop);
   $('readerBack').addEventListener('click', closeTop);
   $('mapBack').addEventListener('click', closeTop);
+  // Mode simulation
+  $('simExit').addEventListener('click', exitSim);
+  $('simTryBtn').addEventListener('click', openPicker);
+  $('pickerBack').addEventListener('click', closeTop);
+  $('pickerOk').addEventListener('click', () => { if (state.pick) setSim(state.pick); });
+  $('pickerSearch').addEventListener('submit', e => {
+    e.preventDefault();
+    $('pickerInput').blur();
+    pickerSearch($('pickerInput').value);
+  });
+  $('pickerResults').addEventListener('click', e => {
+    const b = e.target.closest('[data-lat]');
+    if (!b) return;
+    const lat = parseFloat(b.dataset.lat);
+    const lon = parseFloat(b.dataset.lon);
+    $('pickerResults').innerHTML = '';
+    if (state.pickMap) state.pickMap.setView([lat, lon], 16);
+    pickerSet(lat, lon, b.dataset.name);
+  });
+  applySimUI();
 
-  // Si la localisation est déjà autorisée, on lance tout de suite
-  if (navigator.permissions && navigator.permissions.query) {
+  // Position simulée : on lance directement ; sinon, si la localisation est déjà autorisée, on lance tout de suite
+  if (S.sim) {
+    scan(false);
+  } else if (navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: 'geolocation' })
       .then(p => { if (p.state === 'granted') scan(false); })
       .catch(() => {});

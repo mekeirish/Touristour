@@ -1,0 +1,3235 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1020">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Touristour">
+<meta name="description" content="Le radar du touriste">
+<title>Touristour</title>
+
+<style>
+/* =========================================================
+   THÈME & VARIABLES
+   ========================================================= */
+:root {
+  --fs: 17px;
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --accent: #14b8a6;
+  --accent-2: #2dd4bf;
+  --danger: #ef4444;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html[data-theme="dark"] {
+  --bg: #0a0f1e;
+  --bg-2: #0e1528;
+  --card: #131c33;
+  --card-2: #18233f;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --line: rgba(148, 163, 184, 0.16);
+  --radar-bg-1: #10213a;
+  --radar-bg-2: #0a1222;
+  --radar-line: rgba(45, 212, 191, 0.22);
+  --radar-text: rgba(148, 163, 184, 0.85);
+  --poi-fill: rgba(10, 15, 30, 0.88);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="light"] {
+  --bg: #f3f6fb;
+  --bg-2: #e9eef6;
+  --card: #ffffff;
+  --card-2: #f1f5f9;
+  --text: #0f172a;
+  --muted: #475569;
+  --line: rgba(15, 23, 42, 0.12);
+  --radar-bg-1: #e6f6f4;
+  --radar-bg-2: #d3e6ee;
+  --radar-line: rgba(13, 148, 136, 0.28);
+  --radar-text: rgba(51, 65, 85, 0.9);
+  --poi-fill: rgba(255, 255, 255, 0.95);
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.15);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html {
+  font-size: var(--fs);
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(20, 184, 166, 0.10), transparent 60%),
+    var(--bg);
+  overscroll-behavior: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+/* =========================================================
+   MISE EN PAGE PRINCIPALE
+   ========================================================= */
+#app {
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--safe-top) + 10px) 16px calc(var(--safe-bottom) + 16px);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: 0.2px;
+}
+
+.brand svg { width: 34px; height: 34px; }
+
+.brand .brand-accent { color: var(--accent-2); }
+
+.icon-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.icon-btn svg { width: 26px; height: 26px; }
+
+.icon-btn:active { transform: scale(0.96); }
+
+/* Carte "Vous êtes ici" */
+.place-card {
+  text-align: center;
+  padding: 6px 8px 4px;
+}
+
+.place-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--accent-2);
+  font-weight: 700;
+}
+
+.place-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-top: 4px;
+  min-height: 1.8rem;
+  word-break: break-word;
+}
+
+.place-sub {
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin-top: 2px;
+  min-height: 1.2rem;
+}
+
+/* Radar */
+.radar-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  margin: 8px auto 0;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+}
+
+#radar {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  touch-action: manipulation;
+}
+
+#radar .ring { fill: none; stroke: var(--radar-line); stroke-width: 0.6; }
+#radar .ring-outer { fill: none; stroke: var(--radar-line); stroke-width: 1.2; }
+#radar .cross { stroke: var(--radar-line); stroke-width: 0.4; stroke-dasharray: 2 3; }
+#radar .ring-label { fill: var(--radar-text); font-size: 5.2px; font-weight: 600; }
+#radar .north { fill: var(--danger); font-size: 8px; font-weight: 800; }
+
+#radar .sweep {
+  transform-origin: 0 0;
+  animation: sweep 5s linear infinite;
+}
+
+#radar.loading .sweep { animation-duration: 1.3s; }
+
+@keyframes sweep { to { transform: rotate(360deg); } }
+
+#radar .user-dot { fill: var(--accent-2); stroke: #fff; stroke-width: 1.6; }
+
+#radar .user-pulse {
+  fill: var(--accent-2);
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 2.4s ease-out infinite;
+}
+
+@keyframes pulse {
+  0%   { transform: scale(0.6); opacity: 0.45; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+#radar .cone { fill: url(#coneGrad); opacity: 0; transition: opacity 0.4s; }
+#radar.has-compass .cone { opacity: 1; }
+
+#radar .poi { cursor: pointer; }
+#radar .poi .poi-body { fill: var(--poi-fill); stroke-width: 2.6; }
+#radar .poi .poi-icon { font-size: 9px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+#radar .poi.top .poi-icon { font-size: 12px; }
+
+#radar .poi .poi-label {
+  font-size: 5.6px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+#radar .poi .poi-halo {
+  fill: none;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: halo 2.2s ease-out infinite;
+}
+
+@keyframes halo {
+  0%   { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+#radar .poi-enter { transform-box: fill-box; transform-origin: center; animation: popin 0.45s cubic-bezier(.2, 1.4, .4, 1) both; }
+
+@keyframes popin {
+  from { opacity: 0; transform: scale(0.2); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.radar-msg {
+  display: table;
+  margin: 12px auto 0;
+  width: max-content;
+  max-width: 92%;
+  text-align: center;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.radar-msg:empty { visibility: hidden; }
+.radar-msg.error { border-color: rgba(239, 68, 68, 0.5); }
+
+/* Actions */
+.actions {
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.btn-main {
+  width: 100%;
+  min-height: 66px;
+  border-radius: 20px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #04211e;
+  background: linear-gradient(135deg, #2dd4bf, #14b8a6 55%, #0d9488);
+  box-shadow: 0 10px 28px rgba(20, 184, 166, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: transform 0.12s, filter 0.2s;
+}
+
+.btn-main:active { transform: scale(0.98); }
+.btn-main[disabled] { filter: saturate(0.6) brightness(0.9); }
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid rgba(4, 33, 30, 0.25);
+  border-top-color: #04211e;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.mini-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.mini-btn {
+  flex: 1;
+  min-height: 52px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-weight: 700;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mini-btn:active { transform: scale(0.98); }
+
+.mini-btn .count {
+  min-width: 26px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #04211e;
+  font-size: 0.85rem;
+}
+
+/* =========================================================
+   PANNEAU (BOTTOM SHEET)
+   ========================================================= */
+#backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 18, 0.55);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+#backdrop.show { opacity: 1; pointer-events: auto; }
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 560px;
+  margin: 0 auto;
+  max-height: 90dvh;
+  background: var(--bg-2);
+  border-radius: 26px 26px 0 0;
+  border: 1px solid var(--line);
+  border-bottom: none;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.35);
+  transform: translateY(105%);
+  transition: transform 0.32s cubic-bezier(.2, .9, .3, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet.show { transform: translateY(0); }
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 6px 20px;
+  flex-shrink: 0;
+}
+
+.sheet-grip {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 44px;
+  height: 5px;
+  margin-left: -22px;
+  border-radius: 5px;
+  background: var(--line);
+}
+
+.sheet-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.close-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 1.5rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+
+.sheet-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 20px calc(var(--safe-bottom) + 24px);
+}
+
+/* Fiche d'un lieu */
+.fiche-photo {
+  width: 100%;
+  height: 190px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+}
+
+.fiche-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fiche-photo .ph {
+  font-size: 4rem;
+  opacity: 0.9;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 2px solid var(--c);
+  color: var(--text);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+}
+
+.fiche h2 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  margin: 10px 0 6px;
+}
+
+.fiche-meta {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.fiche-person {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  border-left: 4px solid #3b82f6;
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+.fiche-person strong { color: var(--accent-2); }
+
+.fiche-summary {
+  font-size: 1.05rem;
+  line-height: 1.55;
+  margin: 14px 0 18px;
+}
+
+.fiche-quote {
+  font-style: italic;
+  border-left: 3px solid var(--line);
+  padding-left: 12px;
+  color: var(--muted);
+}
+
+.skeleton {
+  display: block;
+  height: 0.95rem;
+  border-radius: 6px;
+  margin: 8px 0;
+  background: linear-gradient(90deg, var(--card) 0%, var(--card-2) 50%, var(--card) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.btn-primary {
+  width: 100%;
+  min-height: 62px;
+  border-radius: 18px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #04211e;
+  background: linear-gradient(135deg, #2dd4bf, #14b8a6);
+  box-shadow: 0 8px 22px rgba(20, 184, 166, 0.3);
+}
+
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.btn-sec {
+  min-height: 56px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 6px 8px;
+}
+
+.btn-sec:active { transform: scale(0.98); }
+.btn-sec.on { border-color: #eab308; color: #eab308; }
+
+/* Liste */
+.list-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 8px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.list-item:active { transform: scale(0.99); }
+
+.list-dot {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 3px solid var(--c);
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  background: var(--poi-fill);
+}
+
+.list-text { flex: 1; min-width: 0; }
+
+.list-name {
+  font-weight: 800;
+  font-size: 1.02rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.list-sub {
+  color: var(--muted);
+  font-size: 0.88rem;
+  margin-top: 2px;
+}
+
+.list-dist {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--accent-2);
+  white-space: nowrap;
+}
+
+.star { color: #eab308; }
+
+/* Options */
+.opt-section {
+  margin: 8px 0 20px;
+}
+
+.opt-title {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  font-weight: 800;
+  margin: 0 0 8px 4px;
+}
+
+.opt-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 6px 14px;
+}
+
+.opt-row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.opt-row:last-child { border-bottom: none; }
+
+.opt-label {
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+
+.opt-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.opt-inline .opt-label { margin: 0; }
+
+.seg {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.seg button {
+  flex: 1 1 auto;
+  min-width: 64px;
+  min-height: 48px;
+  border-radius: 12px;
+  background: var(--card-2);
+  border: 2px solid transparent;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 4px 10px;
+}
+
+.seg button.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.switch {
+  position: relative;
+  width: 62px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--card-2);
+  border: 2px solid var(--line);
+  transition: background 0.2s;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s;
+}
+
+.switch.on { background: var(--accent); border-color: var(--accent); }
+.switch.on::after { transform: translateX(26px); }
+
+.cat-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cat-row:last-child { border-bottom: none; }
+
+.cat-row .list-dot { width: 40px; height: 40px; font-size: 1.1rem; }
+.cat-row .cat-name { flex: 1; font-weight: 700; }
+
+.small-note {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.link-btn {
+  color: var(--accent-2);
+  font-weight: 700;
+  text-decoration: underline;
+  padding: 8px 0;
+}
+
+/* Légende */
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+  font-weight: 700;
+}
+
+.legend-text p {
+  font-size: 1rem;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+
+/* =========================================================
+   ÉCRANS PLEINS (LECTEUR & CARTE)
+   ========================================================= */
+.fullscreen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: none;
+  flex-direction: column;
+}
+
+.fullscreen.show { display: flex; }
+
+.fs-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(var(--safe-top) + 10px) 14px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-2);
+  flex-shrink: 0;
+}
+
+.back-btn {
+  min-height: 50px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-weight: 800;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.fs-title {
+  font-weight: 800;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reader-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px calc(var(--safe-bottom) + 30px);
+  max-width: 680px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.reader-body h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 14px; }
+.reader-body h3 { font-size: 1.2rem; margin: 24px 0 8px; color: var(--accent-2); }
+.reader-body p { font-size: 1.08rem; line-height: 1.65; margin: 0 0 14px; }
+.reader-body img { width: 100%; border-radius: var(--radius-lg); margin-bottom: 14px; }
+
+#map {
+  flex: 1;
+  width: 100%;
+}
+
+.map-popup-title { font-weight: 800; font-size: 15px; margin-bottom: 6px; }
+
+.map-popup-btn {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 10px;
+  background: #14b8a6;
+  color: #04211e;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+/* =========================================================
+   ALERTE (TOAST)
+   ========================================================= */
+#toast {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--safe-top) + 12px);
+  transform: translate(-50%, -150%);
+  width: min(92vw, 480px);
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 2px solid var(--c, var(--accent));
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: transform 0.35s cubic-bezier(.2, .9, .3, 1);
+  z-index: 999;
+  text-align: left;
+}
+
+#toast.show { transform: translate(-50%, 0); }
+
+#toast .t-icon { font-size: 1.8rem; }
+#toast .t-title, #toast .t-name { display: block; }
+#toast .t-title { font-size: 0.82rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+#toast .t-name { font-size: 1.05rem; font-weight: 800; }
+</style>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<meta property="og:title" content="Touristour">
+<meta name="twitter:title" content="Touristour">
+<meta name="application-name" content="Touristour">
+<meta property="og:description" content="Le radar du touriste">
+<meta name="twitter:description" content="Le radar du touriste">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
+<meta property="og:image" content="https://mekeirish.github.io/Touristour/icon.png">
+<meta name="twitter:image" content="https://mekeirish.github.io/Touristour/icon.png">
+<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://mekeirish.github.io/Touristour/">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-640x1136.png">
+</head>
+
+<body>
+
+<!-- =========================================================
+     ÉCRAN D'ACCUEIL
+     ========================================================= -->
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <defs>
+          <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2dd4bf"/>
+            <stop offset="1" stop-color="#0d9488"/>
+          </linearGradient>
+        </defs>
+        <circle cx="20" cy="20" r="18" fill="none" stroke="url(#logoGrad)" stroke-width="2.4"/>
+        <circle cx="20" cy="20" r="11" fill="none" stroke="url(#logoGrad)" stroke-width="1.6" opacity="0.7"/>
+        <path d="M20 20 L20 2 A18 18 0 0 1 35.6 11 Z" fill="url(#logoGrad)" opacity="0.45"/>
+        <circle cx="20" cy="20" r="3.2" fill="#2dd4bf"/>
+        <circle cx="29" cy="9.5" r="2.6" fill="#ef4444"/>
+      </svg>
+      <span>Touris<span class="brand-accent">tour</span></span>
+    </div>
+
+    <button id="btnOptions" class="icon-btn" aria-label="Options">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </header>
+
+  <section class="place-card" aria-live="polite">
+    <div class="place-label" data-i18n="youAreHere">Vous êtes ici</div>
+    <div class="place-name" id="placeName">—</div>
+    <div class="place-sub" id="placeSub"></div>
+  </section>
+
+  <section class="radar-wrap">
+    <svg id="radar" viewBox="-112 -112 224 224" aria-label="Radar"></svg>
+  </section>
+  <div id="radarMsg" class="radar-msg" aria-live="polite"></div>
+
+  <div class="actions">
+    <button id="btnMain" class="btn-main"></button>
+    <div class="mini-row">
+      <button id="btnList" class="mini-btn">
+        <span>☰</span>
+        <span data-i18n="list">Liste</span>
+        <span class="count" id="listCount">0</span>
+      </button>
+      <button id="btnLegend" class="mini-btn">
+        <span>❓</span>
+        <span data-i18n="legend">Légende</span>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- =========================================================
+     PANNEAU DU BAS (fiche, liste, options, légende)
+     ========================================================= -->
+<div id="backdrop"></div>
+
+<div id="sheet" class="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <div class="sheet-title" id="sheetTitle"></div>
+    <button class="close-btn" id="sheetClose" aria-label="Fermer">×</button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+
+<!-- =========================================================
+     LECTEUR D'ARTICLE (plein écran)
+     ========================================================= -->
+<div id="reader" class="fullscreen">
+  <div class="fs-head">
+    <button class="back-btn" id="readerBack">← <span data-i18n="back">Retour</span></button>
+    <div class="fs-title" id="readerTitle"></div>
+  </div>
+  <div class="reader-body" id="readerBody"></div>
+</div>
+
+<!-- =========================================================
+     CARTE (plein écran, chargée seulement à la demande)
+     ========================================================= -->
+<div id="mapView" class="fullscreen">
+  <div class="fs-head">
+    <button class="back-btn" id="mapBack">← <span data-i18n="back">Retour</span></button>
+    <div class="fs-title" data-i18n="mapTitle">Carte</div>
+  </div>
+  <div id="map"></div>
+</div>
+
+<!-- =========================================================
+     ALERTE DE PROXIMITÉ
+     ========================================================= -->
+<button id="toast" aria-live="assertive"></button>
+
+
+<script>
+'use strict';
+
+/* =========================================================
+   CATÉGORIES
+   ========================================================= */
+const CATS = {
+  monuments: { color: '#ef4444', icon: '🏛️', fr: 'Monuments & sites',      en: 'Landmarks & sites' },
+  culture:   { color: '#a855f7', icon: '🎨', fr: 'Musées & culture',       en: 'Museums & culture' },
+  nature:    { color: '#22c55e', icon: '🌳', fr: 'Nature & points de vue', en: 'Nature & viewpoints' },
+  religion:  { color: '#f97316', icon: '⛪', fr: 'Lieux religieux',        en: 'Religious sites' },
+  people:    { color: '#3b82f6', icon: '👤', fr: 'Personnalités',          en: 'Famous people' },
+  curio:     { color: '#eab308', icon: '✨', fr: 'Curiosités',             en: 'Curiosities' }
+};
+
+const CAT_ORDER = ['monuments', 'culture', 'nature', 'religion', 'people', 'curio'];
+
+
+/* =========================================================
+   TEXTES (FRANÇAIS / ANGLAIS)
+   ========================================================= */
+const I18N = {
+  fr: {
+    youAreHere: 'Vous êtes ici',
+    locating: 'Localisation…',
+    unknownPlace: 'Lieu sans nom',
+    mainIdle: 'Que voir autour de moi ?',
+    mainLoading: 'Recherche en cours…',
+    mainRefresh: 'Actualiser',
+    list: 'Liste',
+    legend: 'Légende',
+    options: 'Options',
+    hintIdle: 'Appuyez sur le bouton pour découvrir ce qu’il y a autour de vous',
+    hintSearching: 'Recherche des lieux autour de vous…',
+    hintEmpty: 'Rien trouvé ici. Augmentez la distance dans les options.',
+    hintFound: n => `${n} lieu${n > 1 ? 'x' : ''} à découvrir · touchez un cercle`,
+    errGeo: 'Localisation refusée. Autorisez-la dans les réglages du navigateur.',
+    errGeoOther: 'Impossible de vous localiser. Vérifiez que le GPS est activé.',
+    errNet: 'Pas de connexion. Réessayez dans un instant.',
+    route: 'Itinéraire',
+    more: 'En savoir plus',
+    map: 'Carte',
+    fav: 'Favori',
+    favOn: 'Favori ★',
+    walkTime: m => `≈ ${m} min à pied`,
+    noSummary: 'Pas encore de description pour ce lieu.',
+    openWiki: 'Lire sur Wikipédia',
+    back: 'Retour',
+    seeFiche: 'Voir la fiche',
+    rel_born: 'Né(e) ici',
+    rel_burial: 'Repose ici',
+    rel_lived: 'A vécu ici',
+    rel_memorial: 'Lieu en son honneur',
+    listTitle: 'Tous les lieux autour de vous',
+    legendTitle: 'Comment lire le radar',
+    optionsTitle: 'Options',
+    optLang: 'Langue',
+    optRadius: 'Distance de recherche',
+    optMax: 'Nombre de cercles sur le radar',
+    optCats: 'Catégories affichées',
+    optCompass: 'Boussole : le radar tourne avec vous',
+    optAuto: 'Mise à jour en marchant',
+    optAlert: 'Alerte quand un lieu est tout proche',
+    optAlertDist: 'Distance de l’alerte',
+    optAlertScope: 'Alerter pour',
+    scopeAll: 'Tous les lieux',
+    scopePeople: 'Personnalités',
+    optVibrate: 'Vibration',
+    optSound: 'Son',
+    optRoute: 'Application d’itinéraire',
+    auto: 'Auto',
+    optTravel: 'Déplacement',
+    walkMode: 'À pied',
+    carMode: 'Voiture',
+    optText: 'Taille du texte',
+    tNormal: 'Normal',
+    tLarge: 'Grand',
+    tXL: 'Très grand',
+    optTheme: 'Apparence',
+    dark: 'Sombre',
+    light: 'Clair',
+    secDisplay: 'Affichage',
+    secRadar: 'Radar',
+    secAlert: 'Alerte',
+    secRoute: 'Itinéraire',
+    secMine: 'Mes lieux',
+    secAbout: 'À propos',
+    favorites: 'Favoris',
+    history: 'Derniers lieux consultés',
+    none: 'Aucun pour le moment.',
+    clearHistory: 'Effacer l’historique',
+    aboutText: 'Données : © contributeurs OpenStreetMap (ODbL), Wikipédia (CC BY-SA) et Wikidata (CC0). Touristour ne collecte aucune donnée : tout reste sur votre téléphone.',
+    alertNear: d => `À ${d} de vous`,
+    legend1: 'Vous êtes le point au centre.',
+    legend2: 'Chaque cercle est placé dans la vraie direction du lieu. Avec la boussole, le radar tourne quand vous tournez : ce qui est en haut est devant vous.',
+    legend3: 'Les anneaux indiquent la distance.',
+    legend4: 'Les grands cercles qui brillent sont les lieux à ne pas manquer : les plus intéressants et les plus proches.',
+    legend5: 'La couleur du contour indique le type de lieu :'
+  },
+  en: {
+    youAreHere: 'You are here',
+    locating: 'Locating…',
+    unknownPlace: 'Unnamed place',
+    mainIdle: 'What’s around me?',
+    mainLoading: 'Searching…',
+    mainRefresh: 'Refresh',
+    list: 'List',
+    legend: 'Legend',
+    options: 'Settings',
+    hintIdle: 'Tap the button to discover what’s around you',
+    hintSearching: 'Looking for places around you…',
+    hintEmpty: 'Nothing found here. Increase the distance in settings.',
+    hintFound: n => `${n} place${n > 1 ? 's' : ''} to discover · tap a circle`,
+    errGeo: 'Location denied. Allow it in your browser settings.',
+    errGeoOther: 'Unable to locate you. Make sure GPS is on.',
+    errNet: 'No connection. Please try again shortly.',
+    route: 'Directions',
+    more: 'Read more',
+    map: 'Map',
+    fav: 'Favourite',
+    favOn: 'Favourite ★',
+    walkTime: m => `≈ ${m} min walk`,
+    noSummary: 'No description for this place yet.',
+    openWiki: 'Read on Wikipedia',
+    back: 'Back',
+    seeFiche: 'Open details',
+    rel_born: 'Born here',
+    rel_burial: 'Rests here',
+    rel_lived: 'Lived here',
+    rel_memorial: 'Place in their honour',
+    listTitle: 'All places around you',
+    legendTitle: 'How to read the radar',
+    optionsTitle: 'Settings',
+    optLang: 'Language',
+    optRadius: 'Search distance',
+    optMax: 'Number of circles on the radar',
+    optCats: 'Categories shown',
+    optCompass: 'Compass: the radar turns with you',
+    optAuto: 'Update while walking',
+    optAlert: 'Alert when a place is very close',
+    optAlertDist: 'Alert distance',
+    optAlertScope: 'Alert for',
+    scopeAll: 'All places',
+    scopePeople: 'Famous people',
+    optVibrate: 'Vibration',
+    optSound: 'Sound',
+    optRoute: 'Directions app',
+    auto: 'Auto',
+    optTravel: 'Travel mode',
+    walkMode: 'Walking',
+    carMode: 'Driving',
+    optText: 'Text size',
+    tNormal: 'Normal',
+    tLarge: 'Large',
+    tXL: 'Extra large',
+    optTheme: 'Appearance',
+    dark: 'Dark',
+    light: 'Light',
+    secDisplay: 'Display',
+    secRadar: 'Radar',
+    secAlert: 'Alert',
+    secRoute: 'Directions',
+    secMine: 'My places',
+    secAbout: 'About',
+    favorites: 'Favourites',
+    history: 'Recently viewed',
+    none: 'None yet.',
+    clearHistory: 'Clear history',
+    aboutText: 'Data: © OpenStreetMap contributors (ODbL), Wikipedia (CC BY-SA) and Wikidata (CC0). Touristour collects no data: everything stays on your phone.',
+    alertNear: d => `${d} away`,
+    legend1: 'You are the dot in the centre.',
+    legend2: 'Each circle sits in the real direction of the place. With the compass on, the radar turns as you turn: what is at the top is in front of you.',
+    legend3: 'The rings show the distance.',
+    legend4: 'Large glowing circles are the must-sees: the most interesting and closest places.',
+    legend5: 'The outline colour shows the type of place:'
+  }
+};
+
+
+/* =========================================================
+   RÉGLAGES (enregistrés sur le téléphone)
+   ========================================================= */
+const DEFAULTS = {
+  lang: 'fr',
+  radius: 1000,
+  maxCircles: 10,
+  cats: { monuments: true, culture: true, nature: true, religion: true, people: true, curio: true },
+  compass: true,
+  autoUpdate: true,
+  alert: true,
+  alertDist: 100,
+  alertScope: 'all',
+  alertVibrate: true,
+  alertSound: false,
+  routeApp: 'auto',
+  travel: 'walk',
+  textSize: 'normal',
+  theme: 'dark'
+};
+
+const STORE = {
+  settings: 'touristour.settings',
+  favs: 'touristour.favs',
+  history: 'touristour.history',
+  alerted: 'touristour.alerted',
+  cache: 'touristour.cache'
+};
+
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function saveJSON(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {
+    /* stockage plein ou indisponible : on ignore */
+  }
+}
+
+const S = (() => {
+  const saved = loadJSON(STORE.settings, {});
+  return {
+    ...DEFAULTS,
+    ...saved,
+    cats: { ...DEFAULTS.cats, ...(saved.cats || {}) }
+  };
+})();
+
+function saveSettings() {
+  saveJSON(STORE.settings, S);
+}
+
+function t(key, arg) {
+  const dict = I18N[S.lang] || I18N.fr;
+  const val = dict[key] !== undefined ? dict[key] : I18N.fr[key];
+  return typeof val === 'function' ? val(arg) : val;
+}
+
+function catName(cat) {
+  return CATS[cat][S.lang] || CATS[cat].fr;
+}
+
+
+/* =========================================================
+   ÉTAT DE L'APPLICATION
+   ========================================================= */
+const state = {
+  pos: null,            // position actuelle {lat, lon, acc}
+  center: null,         // position de la dernière recherche
+  lastFetch: 0,
+  items: [],            // tous les lieux trouvés
+  pool: [],             // lieux dans le rayon, triés par score
+  shown: [],            // lieux affichés sur le radar
+  loading: false,
+  loaded: false,
+  heading: 0,
+  hasCompass: false,
+  watchId: null,
+  ficheId: null,
+  map: null,
+  mapLayer: null,
+  needsRefetch: false,
+  poiEls: []
+};
+
+let favs = loadJSON(STORE.favs, []);
+let historyList = loadJSON(STORE.history, []);
+let alerted = loadJSON(STORE.alerted, {});
+
+
+/* =========================================================
+   OUTILS
+   ========================================================= */
+const $ = id => document.getElementById(id);
+
+function esc(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function norm(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function toRad(d) { return d * Math.PI / 180; }
+function toDeg(r) { return r * 180 / Math.PI; }
+
+function haversine(a, b) {
+  const R = 6371000;
+  const dLat = toRad(b.lat - a.lat);
+  const dLon = toRad(b.lon - a.lon);
+  const x = Math.sin(dLat / 2) ** 2 +
+            Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+
+function bearing(a, b) {
+  const y = Math.sin(toRad(b.lon - a.lon)) * Math.cos(toRad(b.lat));
+  const x = Math.cos(toRad(a.lat)) * Math.sin(toRad(b.lat)) -
+            Math.sin(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.cos(toRad(b.lon - a.lon));
+  return (toDeg(Math.atan2(y, x)) + 360) % 360;
+}
+
+function fmtDist(m) {
+  if (m == null || isNaN(m)) return '';
+  if (m < 1000) return `${Math.max(10, Math.round(m / 10) * 10)} m`;
+  const raw = m / 1000;
+  const km = Number.isInteger(raw) || m >= 10000 ? String(Math.round(raw)) : raw.toFixed(1);
+  return `${S.lang === 'fr' ? km.replace('.', ',') : km} km`;
+}
+
+function walkMinutes(m) {
+  return Math.max(1, Math.round(m / 75));
+}
+
+async function fetchJSON(url, options = {}, timeout = 20000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeout);
+  try {
+    const res = await fetch(url, { ...options, signal: ctrl.signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function sparql(query, timeout = 25000) {
+  const url = 'https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(query);
+  return fetchJSON(url, {}, timeout);
+}
+
+function isIOS() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function yearOf(iso) {
+  if (!iso) return '';
+  const m = String(iso).match(/^([+-]?\d+)-/);
+  if (!m) return '';
+  const y = parseInt(m[1], 10);
+  return y < 0 ? `${-y} av. J.-C.` : String(y);
+}
+
+
+/* =========================================================
+   CLASSEMENT DES LIEUX PAR CATÉGORIE
+   ========================================================= */
+const RX = {
+  religion: /(église|eglise|cathédrale|cathedrale|basilique|chapelle|mosquée|mosquee|synagogue|temple|abbaye|monastère|monastere|couvent|prieuré|prieure|sanctuaire|church|cathedral|basilica|chapel|mosque|abbey|monastery|priory|shrine|convent)/i,
+  culture:  /(musée|musee|museum|galerie|gallery|théâtre|theatre|theater|opéra|opera|bibliothèque|bibliotheque|library|salle de concert|concert hall|centre culturel|cultural centre|fondation|foundation|exposition|exhibition)/i,
+  nature:   /(parc|jardin|square|bois|forêt|foret|lac|étang|etang|rivière|riviere|cascade|colline|montagne|mont |île|ile |plage|réserve naturelle|reserve naturelle|belvédère|belvedere|panorama|park|garden|forest|lake|pond|river|waterfall|hill|mountain|island|beach|nature reserve|viewpoint|arboretum|grotte|cave)/i,
+  curio:    /(fontaine|fountain|statue|sculpture|œuvre|oeuvre|street art|fresque|fresco|mural|cadran solaire|sundial|horloge|clock|curiosité|curiosite|cimetière|cimetiere|cemetery|obélisque|obelisque|obelisk|zoo|aquarium)/i
+};
+
+const RX_EXCLUDE_DESC = /^(commune|ancienne commune|ville|city|town|village|hameau|quartier|arrondissement|canton|département|departement|région|region|district|neighbourhood|neighborhood|human settlement|station|gare|ligne|rue|avenue|boulevard|street|road|route|école|ecole|lycée|lycee|collège|college|université|universite|university|school|établissement|etablissement|hôpital|hopital|hospital|clinique|clinic|stade|stadium|gymnase|piscine|entreprise|société|societe|company|business|ambassade|embassy|banque|bank|immeuble de bureaux|office building|centre commercial|shopping|aéroport|aeroport|airport|parking|cinéma|cinema|magasin|store|restaurant|hôtel 4|hôtel de luxe|hotel in|club de|football club|association)/i;
+
+const RX_EXCLUDE_ANY = /(station (de|du|des|of)|métro|metro station|gare (de|du|ferroviaire)|railway station|train station|bus station|arrêt de bus|bus stop|ligne de bus|tramway station|station de tramway)/i;
+
+const RX_EXCLUDE_TITLE = /^(rue|avenue|boulevard|impasse|allée|allee|chaussée|chaussee|route|street|road|lane)\b/i;
+
+function catFromText(text) {
+  if (RX.religion.test(text)) return 'religion';
+  if (RX.culture.test(text))  return 'culture';
+  if (RX.nature.test(text))   return 'nature';
+  if (RX.curio.test(text))    return 'curio';
+  return 'monuments';
+}
+
+function isExcludedWiki(title, desc) {
+  const text = `${title} ${desc}`;
+  const specific = catFromText(text) !== 'monuments';
+  if (RX_EXCLUDE_ANY.test(text)) return true;
+  if (RX_EXCLUDE_TITLE.test(title)) return true;
+  if (!specific && RX_EXCLUDE_DESC.test(desc.trim())) return true;
+  return false;
+}
+
+function osmCat(tags) {
+  const tourism = tags.tourism, historic = tags.historic, amenity = tags.amenity;
+  if (historic === 'memorial' && tags.memorial === 'plaque') return 'people';
+  if (amenity === 'place_of_worship' || ['church', 'wayside_cross', 'wayside_shrine'].includes(historic)) return 'religion';
+  if (['museum', 'gallery'].includes(tourism)) return 'culture';
+  if (['artwork', 'zoo', 'aquarium', 'theme_park'].includes(tourism) || amenity === 'fountain' ||
+      ['tomb', 'boundary_stone'].includes(historic)) return 'curio';
+  if (tourism === 'viewpoint' || tags.leisure || tags.natural) return 'nature';
+  return 'monuments';
+}
+
+const TYPE_LABELS = {
+  fr: {
+    museum: 'Musée', gallery: 'Galerie d’art', artwork: 'Œuvre d’art', viewpoint: 'Point de vue',
+    attraction: 'Site touristique', zoo: 'Zoo', aquarium: 'Aquarium', theme_park: 'Parc de loisirs',
+    monument: 'Monument', memorial: 'Mémorial', plaque: 'Plaque commémorative', castle: 'Château',
+    ruins: 'Ruines', archaeological_site: 'Site archéologique', fort: 'Fort', city_gate: 'Porte de ville',
+    building: 'Bâtiment historique', manor: 'Manoir', church: 'Église', cathedral: 'Cathédrale',
+    chapel: 'Chapelle', mosque: 'Mosquée', synagogue: 'Synagogue', temple: 'Temple', tomb: 'Tombe',
+    wayside_cross: 'Calvaire', wayside_shrine: 'Oratoire', boundary_stone: 'Borne historique',
+    place_of_worship: 'Lieu de culte', park: 'Parc', garden: 'Jardin', nature_reserve: 'Réserve naturelle',
+    peak: 'Sommet', waterfall: 'Cascade', cave_entrance: 'Grotte', beach: 'Plage', cliff: 'Falaise',
+    fountain: 'Fontaine'
+  },
+  en: {
+    museum: 'Museum', gallery: 'Art gallery', artwork: 'Artwork', viewpoint: 'Viewpoint',
+    attraction: 'Attraction', zoo: 'Zoo', aquarium: 'Aquarium', theme_park: 'Theme park',
+    monument: 'Monument', memorial: 'Memorial', plaque: 'Commemorative plaque', castle: 'Castle',
+    ruins: 'Ruins', archaeological_site: 'Archaeological site', fort: 'Fort', city_gate: 'City gate',
+    building: 'Historic building', manor: 'Manor', church: 'Church', cathedral: 'Cathedral',
+    chapel: 'Chapel', mosque: 'Mosque', synagogue: 'Synagogue', temple: 'Temple', tomb: 'Tomb',
+    wayside_cross: 'Wayside cross', wayside_shrine: 'Wayside shrine', boundary_stone: 'Boundary stone',
+    place_of_worship: 'Place of worship', park: 'Park', garden: 'Garden', nature_reserve: 'Nature reserve',
+    peak: 'Peak', waterfall: 'Waterfall', cave_entrance: 'Cave', beach: 'Beach', cliff: 'Cliff',
+    fountain: 'Fountain'
+  }
+};
+
+function osmTypeKey(tags) {
+  if (tags.historic === 'memorial' && tags.memorial === 'plaque') return 'plaque';
+  if (['church', 'cathedral', 'chapel', 'mosque', 'synagogue', 'temple'].includes(tags.building)) return tags.building;
+  return tags.tourism || tags.historic || tags.amenity || tags.leisure || tags.natural || '';
+}
+
+function typeLabel(it) {
+  if (!it.tags) return '';
+  const key = osmTypeKey(it.tags);
+  return (TYPE_LABELS[S.lang] || TYPE_LABELS.fr)[key] || '';
+}
+
+
+/* =========================================================
+   SOURCES DE DONNÉES (100 % gratuites, sans clé)
+   ========================================================= */
+
+/* --- Nom de l'endroit (OpenStreetMap / Nominatim) --- */
+async function fetchPlaceName(lat, lon) {
+  $('placeName').textContent = t('locating');
+  $('placeSub').textContent = '';
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1` +
+                `&lat=${lat}&lon=${lon}&accept-language=${S.lang}`;
+    const j = await fetchJSON(url, {}, 12000);
+    const a = j.address || {};
+    const main = a.tourism || a.attraction || a.historic || a.road || a.pedestrian || a.square ||
+                 a.neighbourhood || a.suburb || a.village || a.town || a.city || j.name || t('unknownPlace');
+    const subParts = [
+      a.neighbourhood || a.quarter || a.suburb,
+      a.city || a.town || a.village || a.municipality
+    ].filter(p => p && p !== main);
+    $('placeName').textContent = main;
+    $('placeSub').textContent = [...new Set(subParts)].join(', ');
+  } catch (e) {
+    $('placeName').textContent = t('unknownPlace');
+  }
+}
+
+/* --- Lieux célèbres (Wikipédia GeoSearch) --- */
+async function fetchWiki(lat, lon, radius, lang) {
+  const url = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*` +
+              `&generator=geosearch&ggscoord=${lat}%7C${lon}&ggsradius=${Math.min(radius, 10000)}&ggslimit=100` +
+              `&prop=coordinates%7Cpageimages%7Cdescription%7Cpageprops&colimit=100` +
+              `&piprop=thumbnail&pithumbsize=480&pilimit=100&ppprop=wikibase_item`;
+  const j = await fetchJSON(url);
+  const pages = j.query && j.query.pages ? Object.values(j.query.pages) : [];
+  const out = [];
+
+  for (const p of pages) {
+    if (!p.coordinates || !p.coordinates[0]) continue;
+    const desc = p.description || '';
+    if (isExcludedWiki(p.title, desc)) continue;
+    out.push({
+      id: 'w:' + p.pageid,
+      src: 'wiki',
+      name: p.title,
+      lat: p.coordinates[0].lat,
+      lon: p.coordinates[0].lon,
+      desc,
+      thumb: p.thumbnail ? p.thumbnail.source : null,
+      qid: p.pageprops ? p.pageprops.wikibase_item : null,
+      wiki: { lang, title: p.title },
+      cat: catFromText(`${p.title} ${desc}`)
+    });
+  }
+  return out;
+}
+
+/* --- Points d'intérêt (OpenStreetMap / Overpass) --- */
+async function fetchOSM(lat, lon, radius, lang) {
+  const a = `(around:${radius},${lat},${lon})`;
+  const query = `
+    [out:json][timeout:20];
+    (
+      nwr${a}["tourism"~"^(attraction|museum|gallery|viewpoint|artwork|zoo|aquarium|theme_park)$"]["name"];
+      nwr${a}["historic"~"^(monument|memorial|castle|ruins|archaeological_site|fort|city_gate|building|manor|church|tomb|wayside_cross|wayside_shrine|boundary_stone)$"]["name"];
+      nwr${a}["amenity"="place_of_worship"]["name"];
+      nwr${a}["amenity"="fountain"]["name"];
+      nwr${a}["leisure"~"^(park|garden|nature_reserve)$"]["name"];
+      nwr${a}["natural"~"^(peak|waterfall|cave_entrance|beach|cliff)$"]["name"];
+    );
+    out center tags 300;`;
+
+  const endpoints = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter'
+  ];
+
+  let j = null;
+  for (const ep of endpoints) {
+    try {
+      j = await fetchJSON(ep, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'data=' + encodeURIComponent(query)
+      }, 25000);
+      break;
+    } catch (e) {
+      /* on essaie le serveur suivant */
+    }
+  }
+  if (!j) throw new Error('overpass');
+
+  const out = [];
+  for (const el of j.elements || []) {
+    const tags = el.tags || {};
+    const elLat = el.lat != null ? el.lat : (el.center && el.center.lat);
+    const elLon = el.lon != null ? el.lon : (el.center && el.center.lon);
+    if (elLat == null || elLon == null) continue;
+
+    let wiki = null;
+    if (tags.wikipedia && tags.wikipedia.includes(':')) {
+      const idx = tags.wikipedia.indexOf(':');
+      wiki = { lang: tags.wikipedia.slice(0, idx), title: tags.wikipedia.slice(idx + 1) };
+    }
+
+    out.push({
+      id: `o:${el.type}${el.id}`,
+      src: 'osm',
+      name: tags['name:' + lang] || tags.name,
+      lat: elLat,
+      lon: elLon,
+      tags,
+      qid: tags.wikidata || null,
+      wiki,
+      cat: osmCat(tags)
+    });
+  }
+  return out;
+}
+
+/* --- Personnalités liées aux lieux (Wikidata) --- */
+async function fetchPeople(lat, lon, radius, lang) {
+  const km = (radius / 1000).toFixed(2);
+  const query = `
+    SELECT ?person ?personLabel ?personDescription ?place ?placeLabel ?coord ?rel ?sl ?img ?birth ?death ?article WHERE {
+      SERVICE wikibase:around {
+        ?place wdt:P625 ?coord .
+        bd:serviceParam wikibase:center "Point(${lon} ${lat})"^^geo:wktLiteral ;
+                        wikibase:radius "${km}" .
+      }
+      {
+        ?person wdt:P119 ?place . BIND("burial" AS ?rel)
+      } UNION {
+        ?place wdt:P547 ?person . BIND("memorial" AS ?rel)
+      } UNION {
+        ?person wdt:P551 ?place .
+        FILTER NOT EXISTS { ?place wdt:P1082 [] }
+        BIND("lived" AS ?rel)
+      } UNION {
+        ?person wdt:P19 ?place .
+        FILTER NOT EXISTS { ?place wdt:P1082 [] }
+        FILTER NOT EXISTS { ?place wdt:P31/wdt:P279? wd:Q16917 }
+        BIND("born" AS ?rel)
+      }
+      ?person wdt:P31 wd:Q5 ;
+              wikibase:sitelinks ?sl .
+      FILTER(?sl > 2)
+      OPTIONAL { ?person wdt:P18 ?img }
+      OPTIONAL { ?person wdt:P569 ?birth }
+      OPTIONAL { ?person wdt:P570 ?death }
+      OPTIONAL { ?article schema:about ?person ; schema:isPartOf <https://${lang}.wikipedia.org/> }
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "${lang},en,fr" . }
+    }
+    ORDER BY DESC(?sl)
+    LIMIT 120`;
+
+  const j = await sparql(query);
+  const rows = (j.results && j.results.bindings) || [];
+  const relPriority = { burial: 1, lived: 2, born: 3, memorial: 4 };
+  const byPerson = new Map();
+
+  for (const r of rows) {
+    const personQ = r.person.value.split('/').pop();
+    const placeQ = r.place.value.split('/').pop();
+    const label = r.personLabel ? r.personLabel.value : '';
+    if (!label || /^Q\d+$/.test(label)) continue;
+
+    const m = r.coord.value.match(/Point\(([-\d.eE]+) ([-\d.eE]+)\)/);
+    if (!m) continue;
+
+    const rel = r.rel.value;
+    const existing = byPerson.get(personQ);
+    if (existing && relPriority[existing.person.rel] <= relPriority[rel]) continue;
+
+    let img = r.img ? r.img.value.replace(/^http:/, 'https:') : null;
+    if (img) img += '?width=480';
+
+    byPerson.set(personQ, {
+      id: `p:${personQ}:${placeQ}`,
+      src: 'people',
+      cat: 'people',
+      name: label,
+      lat: parseFloat(m[2]),
+      lon: parseFloat(m[1]),
+      qid: personQ,
+      sl: parseInt(r.sl.value, 10),
+      thumb: img,
+      desc: r.personDescription ? r.personDescription.value : '',
+      wiki: r.article ? { lang, title: decodeURIComponent(r.article.value.split('/wiki/')[1]).replace(/_/g, ' ') } : null,
+      person: {
+        rel,
+        placeName: r.placeLabel && !/^Q\d+$/.test(r.placeLabel.value) ? r.placeLabel.value : '',
+        placeQ,
+        birth: yearOf(r.birth && r.birth.value),
+        death: yearOf(r.death && r.death.value)
+      }
+    });
+  }
+
+  // Pas plus de 4 personnalités sur un même lieu (ex. un grand cimetière)
+  const perPlace = new Map();
+  const out = [];
+  for (const it of [...byPerson.values()].sort((a, b) => b.sl - a.sl)) {
+    const n = perPlace.get(it.person.placeQ) || 0;
+    if (n >= 4) continue;
+    perPlace.set(it.person.placeQ, n + 1);
+    out.push(it);
+  }
+  return out;
+}
+
+/* --- Notoriété : nombre de langues Wikipédia (Wikidata) --- */
+async function addNotability(items) {
+  const qids = [...new Set(items.filter(i => i.qid && i.sl == null).map(i => i.qid))];
+  const map = new Map();
+
+  for (let i = 0; i < qids.length; i += 120) {
+    const batch = qids.slice(i, i + 120);
+    const query = `SELECT ?item ?sl WHERE { VALUES ?item { ${batch.map(q => 'wd:' + q).join(' ')} } ?item wikibase:sitelinks ?sl . }`;
+    try {
+      const j = await sparql(query, 15000);
+      for (const r of j.results.bindings) {
+        map.set(r.item.value.split('/').pop(), parseInt(r.sl.value, 10));
+      }
+    } catch (e) {
+      /* sans notoriété, on garde un score de base */
+    }
+  }
+
+  for (const it of items) {
+    if (it.qid && map.has(it.qid)) it.sl = map.get(it.qid);
+  }
+}
+
+/* --- Fusion Wikipédia + OpenStreetMap (sans doublons) --- */
+function mergePlaces(wikiItems, osmItems) {
+  const out = [...wikiItems];
+  const byQ = new Map();
+  for (const w of wikiItems) if (w.qid) byQ.set(w.qid, w);
+
+  for (const o of osmItems) {
+    if (!o.name) continue;
+    let target = o.qid ? byQ.get(o.qid) : null;
+    if (!target) {
+      const n = norm(o.name);
+      target = out.find(x => norm(x.name) === n && haversine(x, o) < 150);
+    }
+
+    if (target) {
+      if (o.cat !== 'monuments' || target.cat === 'monuments') target.cat = o.cat;
+      target.tags = o.tags;
+      if (!target.qid && o.qid) target.qid = o.qid;
+      if (!target.wiki && o.wiki) target.wiki = o.wiki;
+      continue;
+    }
+
+    if (o.qid) byQ.set(o.qid, o);
+    out.push(o);
+  }
+  return out;
+}
+
+
+/* =========================================================
+   CACHE (évite de recharger au même endroit)
+   ========================================================= */
+function readCache(lat, lon) {
+  const c = loadJSON(STORE.cache, null);
+  if (!c) return null;
+  const fresh = Date.now() - c.time < 6 * 3600 * 1000;
+  const same = c.radius === S.radius && c.lang === S.lang &&
+               haversine({ lat, lon }, { lat: c.lat, lon: c.lon }) < Math.min(120, S.radius * 0.15);
+  return fresh && same ? c.items : null;
+}
+
+function writeCache(lat, lon, items) {
+  saveJSON(STORE.cache, { lat, lon, radius: S.radius, lang: S.lang, time: Date.now(), items });
+}
+
+
+/* =========================================================
+   SCORE INTELLIGENT : proche + intéressant
+   ========================================================= */
+function notability(it) {
+  let n;
+  if (it.sl != null) {
+    n = 1 + Math.log2(1 + it.sl);
+  } else if (it.wiki) {
+    n = 2.2;
+  } else {
+    n = 1;
+    const tg = it.tags || {};
+    if (['attraction', 'museum', 'viewpoint'].includes(tg.tourism)) n += 0.8;
+    if (tg.heritage || tg['heritage:operator']) n += 0.8;
+    if (['castle', 'monument', 'archaeological_site'].includes(tg.historic)) n += 0.5;
+  }
+  // L'application est d'abord touristique : les personnalités passent juste après les lieux
+  if (it.cat === 'people') n *= 0.8;
+  return n;
+}
+
+function computeScores() {
+  const pos = state.pos;
+  const R = S.radius;
+
+  for (const it of state.items) {
+    it.d = haversine(pos, it);
+    it.b = bearing(pos, it);
+    const distFactor = 1 / (1 + Math.pow(it.d / (R * 0.4), 2));
+    it.score = notability(it) * (0.35 + 0.65 * distFactor);
+  }
+
+  state.pool = state.items
+    .filter(it => S.cats[it.cat] && it.d <= R * 1.1)
+    .sort((a, b) => b.score - a.score);
+
+  // Sélection : le meilleur de chaque catégorie, puis les meilleurs scores
+  const chosen = [];
+  const ids = new Set();
+  for (const cat of CAT_ORDER) {
+    if (!S.cats[cat]) continue;
+    const best = state.pool.find(it => it.cat === cat);
+    if (best && chosen.length < S.maxCircles) {
+      chosen.push(best);
+      ids.add(best.id);
+    }
+  }
+  for (const it of state.pool) {
+    if (chosen.length >= S.maxCircles) break;
+    if (!ids.has(it.id)) {
+      chosen.push(it);
+      ids.add(it.id);
+    }
+  }
+
+  chosen.sort((a, b) => b.score - a.score);
+  chosen.forEach((it, i) => { it.top = i < 3; });
+  state.shown = chosen;
+}
+
+
+/* =========================================================
+   RADAR (dessin SVG)
+   ========================================================= */
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const RADAR_R = 100;
+
+function svgEl(tag, attrs = {}, parent) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(el);
+  return el;
+}
+
+function radiusFor(d) {
+  // Racine carrée : les lieux proches ne sont pas écrasés au centre
+  return Math.max(20, RADAR_R * Math.sqrt(Math.min(d, S.radius) / S.radius));
+}
+
+function buildRadar() {
+  const svg = $('radar');
+  svg.innerHTML = '';
+
+  const defs = svgEl('defs', {}, svg);
+
+  const bg = svgEl('radialGradient', { id: 'radarBg' }, defs);
+  svgEl('stop', { offset: '0', style: 'stop-color: var(--radar-bg-1)' }, bg);
+  svgEl('stop', { offset: '1', style: 'stop-color: var(--radar-bg-2)' }, bg);
+
+  const sw = svgEl('linearGradient', { id: 'sweepGrad', x1: '0', y1: '0', x2: '1', y2: '0' }, defs);
+  svgEl('stop', { offset: '0', 'stop-color': '#2dd4bf', 'stop-opacity': '0' }, sw);
+  svgEl('stop', { offset: '1', 'stop-color': '#2dd4bf', 'stop-opacity': '0.35' }, sw);
+
+  const cone = svgEl('radialGradient', { id: 'coneGrad', cx: '0.5', cy: '1', r: '1' }, defs);
+  svgEl('stop', { offset: '0', 'stop-color': '#2dd4bf', 'stop-opacity': '0.45' }, cone);
+  svgEl('stop', { offset: '1', 'stop-color': '#2dd4bf', 'stop-opacity': '0' }, cone);
+
+  // Fond
+  svgEl('circle', { cx: 0, cy: 0, r: RADAR_R, fill: 'url(#radarBg)' }, svg);
+
+  // Croix
+  svgEl('line', { class: 'cross', x1: -RADAR_R, y1: 0, x2: RADAR_R, y2: 0 }, svg);
+  svgEl('line', { class: 'cross', x1: 0, y1: -RADAR_R, x2: 0, y2: RADAR_R }, svg);
+
+  // Anneaux de distance
+  state.ringGroup = svgEl('g', {}, svg);
+
+  // Balayage
+  const sweep = svgEl('g', { class: 'sweep' }, svg);
+  const a = toRad(50);
+  svgEl('path', {
+    d: `M0 0 L0 ${-RADAR_R} A${RADAR_R} ${RADAR_R} 0 0 1 ${RADAR_R * Math.sin(a)} ${-RADAR_R * Math.cos(a)} Z`,
+    fill: 'url(#sweepGrad)',
+    transform: 'rotate(-50)'
+  }, sweep);
+
+  // Cône de vision (boussole)
+  svgEl('path', { class: 'cone', d: 'M0 0 L-22 -60 A64 64 0 0 1 22 -60 Z' }, svg);
+
+  // Nord
+  state.northEl = svgEl('text', { class: 'north', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, svg);
+  state.northEl.textContent = 'N';
+
+  // Lieux
+  state.poiLayer = svgEl('g', {}, svg);
+
+  // Utilisateur
+  svgEl('circle', { class: 'user-pulse', cx: 0, cy: 0, r: 6 }, svg);
+  svgEl('circle', { class: 'user-dot', cx: 0, cy: 0, r: 4.2 }, svg);
+
+  drawRings();
+  applyHeading();
+}
+
+function drawRings() {
+  const g = state.ringGroup;
+  g.innerHTML = '';
+  const steps = [0.25, 0.5, 1];
+  steps.forEach((f, i) => {
+    const r = radiusFor(S.radius * f);
+    svgEl('circle', { class: i === steps.length - 1 ? 'ring-outer' : 'ring', cx: 0, cy: 0, r }, g);
+    const ang = toRad(135);
+    const label = svgEl('text', {
+      class: 'ring-label',
+      x: r * Math.sin(ang) + 2,
+      y: -r * Math.cos(ang) + 2
+    }, g);
+    label.textContent = fmtDist(S.radius * f);
+  });
+}
+
+/* Écarte les cercles qui se chevauchent */
+function relax(nodes) {
+  for (let iter = 0; iter < 60; iter++) {
+    let moved = false;
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        let dist = Math.hypot(dx, dy);
+        const min = a.r + b.r + 3;
+        if (dist < min) {
+          if (dist < 0.01) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; dist = Math.hypot(dx, dy); }
+          const push = (min - dist) / 2;
+          const ux = dx / dist, uy = dy / dist;
+          a.x -= ux * push; a.y -= uy * push;
+          b.x += ux * push; b.y += uy * push;
+          moved = true;
+        }
+      }
+    }
+    for (const n of nodes) {
+      const len = Math.hypot(n.x, n.y);
+      const maxLen = RADAR_R - n.r - 1;
+      const minLen = 14 + n.r;
+      if (len > maxLen) { n.x *= maxLen / len; n.y *= maxLen / len; }
+      if (len < minLen && len > 0.01) { n.x *= minLen / len; n.y *= minLen / len; }
+    }
+    if (!moved) break;
+  }
+}
+
+function renderPOIs(animate) {
+  const layer = state.poiLayer;
+  layer.innerHTML = '';
+  state.poiEls = [];
+
+  const maxScore = state.shown.length ? state.shown[0].score : 1;
+
+  const nodes = state.shown.map(it => {
+    const rr = radiusFor(it.d);
+    const ang = toRad(it.b);
+    const r = it.top ? 14 : 9.5 + 2.5 * (it.score / maxScore);
+    return { it, r, x: rr * Math.sin(ang), y: -rr * Math.cos(ang) };
+  });
+
+  relax(nodes);
+
+  // Les plus importants sont dessinés en dernier (au-dessus)
+  nodes.slice().reverse().forEach((n, idx) => {
+    const it = n.it;
+    const color = CATS[it.cat].color;
+
+    const outer = svgEl('g', { class: 'poi' + (it.top ? ' top' : ''), role: 'button', tabindex: '0' }, layer);
+    outer.setAttribute('aria-label', `${it.name}, ${fmtDist(it.d)}`);
+    const inner = svgEl('g', { class: animate ? 'poi-enter' : '' }, outer);
+    if (animate) inner.style.animationDelay = `${(nodes.length - idx) * 45}ms`;
+
+    if (it.top) svgEl('circle', { class: 'poi-halo', r: n.r, stroke: color }, inner);
+    svgEl('circle', { class: 'poi-body', r: n.r, stroke: color }, inner);
+    const icon = svgEl('text', { class: 'poi-icon', x: 0, y: 0.5 }, inner);
+    icon.textContent = CATS[it.cat].icon;
+
+    if (it.top) {
+      const label = svgEl('text', { class: 'poi-label', x: 0, y: n.r + 7.5 }, inner);
+      label.textContent = it.name.length > 18 ? it.name.slice(0, 17) + '…' : it.name;
+    }
+
+    const open = () => openFiche(it);
+    outer.addEventListener('click', open);
+    outer.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+
+    state.poiEls.push({ el: outer, x: n.x, y: n.y });
+  });
+
+  applyHeading();
+}
+
+function applyHeading() {
+  const h = S.compass && state.hasCompass ? state.heading : 0;
+  const th = toRad(-h);
+  const cos = Math.cos(th), sin = Math.sin(th);
+
+  for (const p of state.poiEls) {
+    const x = p.x * cos - p.y * sin;
+    const y = p.x * sin + p.y * cos;
+    p.el.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+  }
+
+  if (state.northEl) {
+    const nx = -(-RADAR_R - 6) * sin;
+    const ny = (-RADAR_R - 6) * cos;
+    state.northEl.setAttribute('x', nx.toFixed(2));
+    state.northEl.setAttribute('y', ny.toFixed(2));
+  }
+
+  $('radar').classList.toggle('has-compass', S.compass && state.hasCompass);
+}
+
+
+/* =========================================================
+   BOUSSOLE
+   ========================================================= */
+let headingRaf = null;
+let compassStarted = false;
+
+function onOrientation(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === 'number') {
+    h = e.webkitCompassHeading;
+  } else if (e.absolute && typeof e.alpha === 'number') {
+    h = 360 - e.alpha;
+  }
+  if (h == null || isNaN(h)) return;
+
+  const screenAngle = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  h = (h + screenAngle + 360) % 360;
+
+  if (!state.hasCompass) {
+    state.hasCompass = true;
+    state.heading = h;
+  } else {
+    const diff = ((h - state.heading + 540) % 360) - 180;
+    state.heading = (state.heading + diff * 0.25 + 360) % 360;
+  }
+
+  if (!headingRaf) {
+    headingRaf = requestAnimationFrame(() => {
+      headingRaf = null;
+      applyHeading();
+    });
+  }
+}
+
+function startCompass() {
+  if (!S.compass) return;
+
+  // iPhone : l'autorisation doit être demandée au moment du toucher
+  if (typeof DeviceOrientationEvent !== 'undefined' &&
+      typeof DeviceOrientationEvent.requestPermission === 'function') {
+    DeviceOrientationEvent.requestPermission()
+      .then(res => { if (res === 'granted') attachCompass(); })
+      .catch(() => {});
+  } else {
+    attachCompass();
+  }
+}
+
+function attachCompass() {
+  if (compassStarted) return;
+  compassStarted = true;
+  window.addEventListener('deviceorientationabsolute', onOrientation);
+  window.addEventListener('deviceorientation', onOrientation);
+}
+
+
+/* =========================================================
+   GÉOLOCALISATION
+   ========================================================= */
+function getPosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject({ code: 2 });
+    navigator.geolocation.getCurrentPosition(
+      p => resolve({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }),
+      err => reject(err),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+    );
+  });
+}
+
+function startWatch() {
+  if (state.watchId != null || !navigator.geolocation) return;
+  state.watchId = navigator.geolocation.watchPosition(p => {
+    state.pos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy };
+    if (!state.loaded || state.loading) return;
+
+    const moved = haversine(state.center, state.pos);
+    const farEnough = moved > Math.max(150, S.radius * 0.35);
+    if (farEnough && Date.now() - state.lastFetch > 45000) {
+      loadAround(state.pos.lat, state.pos.lon, false, true).catch(() => {});
+    } else {
+      refresh(true, false);
+    }
+  }, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+}
+
+function stopWatch() {
+  if (state.watchId != null) {
+    navigator.geolocation.clearWatch(state.watchId);
+    state.watchId = null;
+  }
+}
+
+
+/* =========================================================
+   RECHERCHE PRINCIPALE
+   ========================================================= */
+async function scan(force) {
+  if (state.loading) return;
+  startCompass();
+  setLoading(true);
+  setMsg(t('hintSearching'));
+
+  try {
+    const pos = await getPosition();
+    state.pos = pos;
+    if (S.autoUpdate) startWatch();
+    await loadAround(pos.lat, pos.lon, force, false);
+  } catch (err) {
+    if (err && err.code === 1) setMsg(t('errGeo'), true);
+    else if (err && (err.code === 2 || err.code === 3)) setMsg(t('errGeoOther'), true);
+    else setMsg(t('errNet'), true);
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function loadAround(lat, lon, force, silent) {
+  state.center = { lat, lon };
+  state.lastFetch = Date.now();
+  fetchPlaceName(lat, lon);
+
+  if (silent) $('radar').classList.add('loading');
+
+  try {
+    let items = !force ? readCache(lat, lon) : null;
+
+    if (!items) {
+      const R = S.radius, L = S.lang;
+      const [wiki, osm, people] = await Promise.allSettled([
+        fetchWiki(lat, lon, R, L),
+        fetchOSM(lat, lon, R, L),
+        fetchPeople(lat, lon, R, L)
+      ]);
+
+      if (wiki.status === 'rejected' && osm.status === 'rejected' && people.status === 'rejected') {
+        throw new Error('network');
+      }
+
+      items = mergePlaces(
+        wiki.status === 'fulfilled' ? wiki.value : [],
+        osm.status === 'fulfilled' ? osm.value : []
+      );
+      await addNotability(items);
+      items = items.concat(people.status === 'fulfilled' ? people.value : []);
+      writeCache(lat, lon, items);
+    }
+
+    state.items = items;
+    state.loaded = true;
+    refresh(false, true);
+  } finally {
+    if (silent) $('radar').classList.remove('loading');
+  }
+}
+
+function refresh(fromWatch, animate) {
+  if (!state.pos || !state.loaded) return;
+  computeScores();
+  renderPOIs(animate);
+  $('listCount').textContent = state.pool.length;
+
+  if (state.shown.length) setMsg(t('hintFound', state.pool.length));
+  else setMsg(t('hintEmpty'));
+
+  if (fromWatch) checkAlerts();
+  updateMainButton();
+}
+
+function setLoading(on) {
+  state.loading = on;
+  $('radar').classList.toggle('loading', on);
+  $('btnMain').disabled = on;
+  updateMainButton();
+}
+
+function setMsg(text, isError) {
+  const el = $('radarMsg');
+  el.textContent = text || '';
+  el.classList.toggle('error', !!isError);
+}
+
+function updateMainButton() {
+  const btn = $('btnMain');
+  if (state.loading) {
+    btn.innerHTML = `<span class="spinner"></span><span>${esc(t('mainLoading'))}</span>`;
+  } else if (state.loaded) {
+    btn.innerHTML = `<span>🔄</span><span>${esc(t('mainRefresh'))}</span>`;
+  } else {
+    btn.innerHTML = `<span>📍</span><span>${esc(t('mainIdle'))}</span>`;
+  }
+}
+
+
+/* =========================================================
+   ALERTE DE PROXIMITÉ
+   ========================================================= */
+function cleanAlerted() {
+  const limit = Date.now() - 12 * 3600 * 1000;
+  for (const k in alerted) if (alerted[k] < limit) delete alerted[k];
+}
+
+function checkAlerts() {
+  if (!S.alert) return;
+  cleanAlerted();
+  for (const it of state.shown) {
+    if (S.alertScope === 'people' && it.cat !== 'people') continue;
+    if (it.d <= S.alertDist && !alerted[it.id]) {
+      alerted[it.id] = Date.now();
+      saveJSON(STORE.alerted, alerted);
+      fireAlert(it);
+      break;
+    }
+  }
+}
+
+let audioCtx = null;
+let toastTimer = null;
+
+function beep() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime;
+    [0, 0.18].forEach((delay, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = i === 0 ? 880 : 1175;
+      gain.gain.setValueAtTime(0.0001, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.25, now + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.25);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now + delay);
+      osc.stop(now + delay + 0.3);
+    });
+  } catch (e) {
+    /* son indisponible */
+  }
+}
+
+function fireAlert(it) {
+  if (S.alertVibrate && navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  if (S.alertSound) beep();
+
+  const toast = $('toast');
+  toast.style.setProperty('--c', CATS[it.cat].color);
+  toast.innerHTML = `
+    <span class="t-icon">${CATS[it.cat].icon}</span>
+    <span>
+      <span class="t-title">${esc(t('alertNear', fmtDist(it.d)))}</span>
+      <span class="t-name">${esc(it.name)}</span>
+    </span>`;
+  toast.onclick = () => {
+    toast.classList.remove('show');
+    openFiche(it);
+  };
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 9000);
+}
+
+
+/* =========================================================
+   PANNEAUX ET RETOUR ARRIÈRE (bouton retour du téléphone)
+   ========================================================= */
+const overlays = [];
+let zCounter = 100;
+
+function pushOverlay(name) {
+  const el = name === 'sheet' ? $('sheet') : name === 'reader' ? $('reader') : $('mapView');
+  zCounter += 10;
+  el.style.zIndex = zCounter;
+  if (name === 'sheet') $('backdrop').style.zIndex = zCounter - 1;
+
+  if (overlays[overlays.length - 1] === name) return;
+  overlays.push(name);
+  history.pushState({ overlay: overlays.length }, '');
+}
+
+function hideOverlay(name) {
+  if (name === 'sheet') {
+    $('sheet').classList.remove('show');
+    $('backdrop').classList.remove('show');
+    state.ficheId = null;
+    if (state.needsRefetch) {
+      state.needsRefetch = false;
+      if (state.pos) {
+        setLoading(true);
+        loadAround(state.pos.lat, state.pos.lon, false, false)
+          .catch(() => setMsg(t('errNet'), true))
+          .finally(() => setLoading(false));
+      }
+    }
+  } else if (name === 'reader') {
+    $('reader').classList.remove('show');
+  } else if (name === 'map') {
+    $('mapView').classList.remove('show');
+  }
+}
+
+function closeTop() {
+  if (overlays.length) history.back();
+}
+
+window.addEventListener('popstate', () => {
+  const name = overlays.pop();
+  if (name) hideOverlay(name);
+});
+
+function openSheet(title, html) {
+  $('sheetTitle').textContent = title;
+  $('sheetBody').innerHTML = html;
+  $('sheetBody').scrollTop = 0;
+  pushOverlay('sheet');
+  $('backdrop').classList.add('show');
+  $('sheet').classList.add('show');
+}
+
+
+/* =========================================================
+   FICHE D'UN LIEU
+   ========================================================= */
+function isFav(id) {
+  return favs.some(f => f.id === id);
+}
+
+function slimItem(it) {
+  return {
+    id: it.id, name: it.name, lat: it.lat, lon: it.lon, cat: it.cat,
+    thumb: it.thumb || null, desc: it.desc || '', wiki: it.wiki || null,
+    qid: it.qid || null, tags: it.tags || null, person: it.person || null
+  };
+}
+
+function toggleFav(it) {
+  if (isFav(it.id)) favs = favs.filter(f => f.id !== it.id);
+  else favs.unshift(slimItem(it));
+  saveJSON(STORE.favs, favs);
+}
+
+function addHistory(it) {
+  historyList = [slimItem(it), ...historyList.filter(h => h.id !== it.id)].slice(0, 30);
+  saveJSON(STORE.history, historyList);
+}
+
+function routeUrl(it) {
+  const app = S.routeApp === 'auto' ? (isIOS() ? 'apple' : 'google') : S.routeApp;
+  const walk = S.travel === 'walk';
+  const dest = `${it.lat},${it.lon}`;
+  if (app === 'apple') return `https://maps.apple.com/?daddr=${dest}&dirflg=${walk ? 'w' : 'd'}`;
+  if (app === 'waze')  return `https://waze.com/ul?ll=${dest}&navigate=yes`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=${walk ? 'walking' : 'driving'}`;
+}
+
+function shortText(text, maxSentences = 3, maxChars = 420) {
+  const sentences = String(text).match(/[^.!?]+[.!?]+(\s|$)/g) || [String(text)];
+  let out = sentences.slice(0, maxSentences).join('').trim();
+  if (out.length > maxChars) out = out.slice(0, maxChars).replace(/\s+\S*$/, '') + '…';
+  return out;
+}
+
+function openFiche(it) {
+  addHistory(it);
+  state.ficheId = it.id;
+  const c = CATS[it.cat];
+  const d = state.pos ? haversine(state.pos, it) : null;
+  const type = typeLabel(it);
+
+  let personHtml = '';
+  if (it.person) {
+    const p = it.person;
+    const dates = p.birth ? `${p.birth}${p.death ? ' – ' + p.death : ''}` : '';
+    personHtml = `
+      <div class="fiche-person">
+        <strong>${esc(t('rel_' + p.rel))}</strong>${p.placeName ? ` · ${esc(p.placeName)}` : ''}<br>
+        ${dates ? esc(dates) + '<br>' : ''}
+        ${it.desc ? esc(it.desc) : ''}
+      </div>`;
+  }
+
+  // Texte immédiat (sans attendre Internet)
+  let summaryHtml;
+  if (it.wiki) {
+    summaryHtml = '<span class="skeleton"></span><span class="skeleton"></span><span class="skeleton" style="width:60%"></span>';
+  } else {
+    const tg = it.tags || {};
+    const parts = [];
+    if (tg.inscription) parts.push(`<span class="fiche-quote">« ${esc(tg.inscription)} »</span>`);
+    if (tg.description) parts.push(esc(tg.description));
+    if (!parts.length && it.desc) parts.push(esc(it.desc));
+    summaryHtml = parts.length ? parts.join('<br><br>') : esc(t('noSummary'));
+  }
+
+  const html = `
+    <div class="fiche">
+      <div class="fiche-photo" id="fPhoto">
+        ${it.thumb ? `<img src="${esc(it.thumb)}" alt="" loading="lazy">` : `<span class="ph">${c.icon}</span>`}
+      </div>
+      <span class="chip" style="--c:${c.color}">${c.icon} ${esc(type || catName(it.cat))}</span>
+      <h2>${esc(it.name)}</h2>
+      ${d != null ? `<div class="fiche-meta"><span>📏 ${esc(fmtDist(d))}</span><span>🚶 ${esc(t('walkTime', walkMinutes(d)))}</span></div>` : ''}
+      ${personHtml}
+      <div class="fiche-summary" id="fSummary">${summaryHtml}</div>
+      <button class="btn-primary" id="fRoute">🧭 ${esc(t('route'))}</button>
+      <div class="btn-row">
+        ${it.wiki ? `<button class="btn-sec" id="fMore">📖 ${esc(t('more'))}</button>` : ''}
+        <button class="btn-sec" id="fMap">🗺️ ${esc(t('map'))}</button>
+        <button class="btn-sec ${isFav(it.id) ? 'on' : ''}" id="fFav">${isFav(it.id) ? '★ ' + esc(t('favOn')) : '☆ ' + esc(t('fav'))}</button>
+      </div>
+    </div>`;
+
+  openSheet('', html);
+
+  $('fRoute').onclick = () => window.open(routeUrl(it), '_blank');
+  $('fMap').onclick = () => openMap(it);
+  $('fFav').onclick = () => {
+    toggleFav(it);
+    const on = isFav(it.id);
+    $('fFav').classList.toggle('on', on);
+    $('fFav').textContent = on ? '★ ' + t('favOn') : '☆ ' + t('fav');
+  };
+  if (it.wiki) {
+    $('fMore').onclick = () => openReader(it);
+    loadSummary(it);
+  }
+}
+
+async function loadSummary(it) {
+  const id = it.id;
+  try {
+    const url = `https://${it.wiki.lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(it.wiki.title.replace(/ /g, '_'))}`;
+    const j = await fetchJSON(url, {}, 12000);
+    if (state.ficheId !== id) return;
+
+    $('fSummary').textContent = j.extract ? shortText(j.extract) : (it.desc || t('noSummary'));
+
+    if (!it.thumb && j.thumbnail && j.thumbnail.source) {
+      it.thumb = j.thumbnail.source;
+      $('fPhoto').innerHTML = `<img src="${esc(it.thumb)}" alt="">`;
+    }
+  } catch (e) {
+    if (state.ficheId === id) $('fSummary').textContent = it.desc || t('noSummary');
+  }
+}
+
+
+/* =========================================================
+   ARTICLE COMPLET (seulement si on le demande)
+   ========================================================= */
+const STOP_SECTIONS = /^(notes|références|references|notes et références|voir aussi|see also|liens externes|external links|bibliographie|bibliography|further reading|sources|annexes|articles connexes)$/i;
+
+async function openReader(it) {
+  $('readerTitle').textContent = it.name;
+  $('readerBody').innerHTML = `
+    <h1>${esc(it.name)}</h1>
+    <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span>
+    <span class="skeleton" style="width:70%"></span>`;
+  $('reader').classList.add('show');
+  pushOverlay('reader');
+
+  try {
+    const url = `https://${it.wiki.lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*` +
+                `&prop=extracts&explaintext=1&exsectionformat=wiki&redirects=1&titles=${encodeURIComponent(it.wiki.title)}`;
+    const j = await fetchJSON(url, {}, 20000);
+    const page = Object.values(j.query.pages)[0];
+    const text = page.extract || '';
+
+    let html = `<h1>${esc(it.name)}</h1>`;
+    if (it.thumb) html += `<img src="${esc(it.thumb)}" alt="">`;
+
+    for (const block of text.split(/\n+/)) {
+      const line = block.trim();
+      if (!line) continue;
+      const h = line.match(/^(=+)\s*(.+?)\s*\1$/);
+      if (h) {
+        if (STOP_SECTIONS.test(h[2])) break;
+        html += `<h3>${esc(h[2])}</h3>`;
+      } else {
+        html += `<p>${esc(line)}</p>`;
+      }
+    }
+
+    const wikiUrl = `https://${it.wiki.lang}.wikipedia.org/wiki/${encodeURIComponent(it.wiki.title.replace(/ /g, '_'))}`;
+    html += `<p><a class="link-btn" href="${wikiUrl}" target="_blank" rel="noopener">${esc(t('openWiki'))} ↗</a></p>`;
+    $('readerBody').innerHTML = html;
+  } catch (e) {
+    $('readerBody').innerHTML = `<h1>${esc(it.name)}</h1><p>${esc(t('errNet'))}</p>`;
+  }
+}
+
+
+/* =========================================================
+   CARTE (Leaflet chargé seulement à la demande)
+   ========================================================= */
+function loadCss(href) {
+  return new Promise((resolve, reject) => {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = href;
+    l.onload = resolve;
+    l.onerror = reject;
+    document.head.appendChild(l);
+  });
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+async function ensureLeaflet() {
+  if (window.L) return;
+  await Promise.all([
+    loadCss('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'),
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')
+  ]);
+}
+
+async function openMap(focus) {
+  $('mapView').classList.add('show');
+  pushOverlay('map');
+
+  try {
+    await ensureLeaflet();
+  } catch (e) {
+    $('map').innerHTML = `<p style="padding:20px">${esc(t('errNet'))}</p>`;
+    return;
+  }
+
+  if (!state.map) {
+    state.map = L.map('map', { zoomControl: true });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(state.map);
+    state.mapLayer = L.layerGroup().addTo(state.map);
+  }
+
+  const layer = state.mapLayer;
+  layer.clearLayers();
+
+  const list = state.shown.slice();
+  if (focus && !list.some(i => i.id === focus.id)) list.push(focus);
+
+  const bounds = [];
+
+  if (state.pos) {
+    L.circleMarker([state.pos.lat, state.pos.lon], {
+      radius: 9, color: '#ffffff', weight: 3, fillColor: '#2dd4bf', fillOpacity: 1
+    }).addTo(layer).bindTooltip(t('youAreHere'));
+    bounds.push([state.pos.lat, state.pos.lon]);
+  }
+
+  for (const it of list) {
+    const c = CATS[it.cat];
+    const isFocus = focus && focus.id === it.id;
+    const marker = L.circleMarker([it.lat, it.lon], {
+      radius: isFocus ? 14 : it.top ? 12 : 9,
+      color: c.color,
+      weight: 4,
+      fillColor: '#0a0f1e',
+      fillOpacity: 0.85
+    }).addTo(layer);
+
+    marker.bindPopup(`
+      <div class="map-popup-title">${c.icon} ${esc(it.name)}</div>
+      <button class="map-popup-btn" data-fiche="${esc(it.id)}">${esc(t('seeFiche'))}</button>`);
+
+    if (isFocus) setTimeout(() => marker.openPopup(), 350);
+    bounds.push([it.lat, it.lon]);
+  }
+
+  setTimeout(() => {
+    state.map.invalidateSize();
+    if (focus) state.map.setView([focus.lat, focus.lon], 17);
+    else if (bounds.length > 1) state.map.fitBounds(bounds, { padding: [40, 40] });
+    else if (bounds.length === 1) state.map.setView(bounds[0], 16);
+  }, 80);
+}
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-fiche]');
+  if (!btn) return;
+  const id = btn.getAttribute('data-fiche');
+  const it = state.items.find(i => i.id === id) || favs.find(i => i.id === id) || historyList.find(i => i.id === id);
+  if (it) openFiche(it);
+});
+
+
+/* =========================================================
+   LISTE "TOUS LES LIEUX"
+   ========================================================= */
+function listItemHtml(it, withDist = true) {
+  const c = CATS[it.cat];
+  const d = withDist && state.pos ? haversine(state.pos, it) : null;
+  const sub = it.person ? t('rel_' + it.person.rel) : (typeLabel(it) || catName(it.cat));
+  return `
+    <button class="list-item" data-fiche="${esc(it.id)}">
+      <span class="list-dot" style="--c:${c.color}">${c.icon}</span>
+      <span class="list-text">
+        <div class="list-name">${it.top ? '<span class="star">★</span> ' : ''}${esc(it.name)}</div>
+        <div class="list-sub">${esc(sub)}</div>
+      </span>
+      ${d != null ? `<span class="list-dist">${esc(fmtDist(d))}</span>` : ''}
+    </button>`;
+}
+
+function openList() {
+  let html = '';
+  if (state.pool.length) {
+    html += `<button class="btn-sec" id="listMap" style="width:100%;margin-bottom:12px">🗺️ ${esc(t('map'))}</button>`;
+    html += state.pool.map(it => listItemHtml(it)).join('');
+  } else {
+    html = `<p class="small-note">${esc(state.loaded ? t('hintEmpty') : t('hintIdle'))}</p>`;
+  }
+  openSheet(t('listTitle'), html);
+  const mapBtn = $('listMap');
+  if (mapBtn) mapBtn.onclick = () => openMap(null);
+}
+
+
+/* =========================================================
+   LÉGENDE
+   ========================================================= */
+function openLegend() {
+  let html = `<div class="legend-text">
+    <p>📍 ${esc(t('legend1'))}</p>
+    <p>🧭 ${esc(t('legend2'))}</p>
+    <p>⭕ ${esc(t('legend3'))}</p>
+    <p>✨ ${esc(t('legend4'))}</p>
+    <p>🎨 ${esc(t('legend5'))}</p>
+  </div>`;
+  for (const cat of CAT_ORDER) {
+    const c = CATS[cat];
+    html += `<div class="legend-item"><span class="list-dot" style="--c:${c.color}">${c.icon}</span>${esc(catName(cat))}</div>`;
+  }
+  openSheet(t('legendTitle'), html);
+}
+
+
+/* =========================================================
+   OPTIONS
+   ========================================================= */
+function seg(key, options) {
+  return `<div class="seg" data-key="${key}">` +
+    options.map(o => `<button data-val="${esc(String(o.v))}" class="${String(S[key]) === String(o.v) ? 'active' : ''}">${esc(o.l)}</button>`).join('') +
+    `</div>`;
+}
+
+function sw(key) {
+  return `<button class="switch ${S[key] ? 'on' : ''}" data-switch="${key}" role="switch" aria-checked="${!!S[key]}"></button>`;
+}
+
+function openOptions() {
+  const radiusOpts = [500, 1000, 2000, 5000].map(v => ({ v, l: fmtDist(v) }));
+
+  const catsHtml = CAT_ORDER.map(cat => {
+    const c = CATS[cat];
+    return `<div class="cat-row">
+      <span class="list-dot" style="--c:${c.color}">${c.icon}</span>
+      <span class="cat-name">${esc(catName(cat))}</span>
+      <button class="switch ${S.cats[cat] ? 'on' : ''}" data-cat="${cat}" role="switch" aria-checked="${S.cats[cat]}"></button>
+    </div>`;
+  }).join('');
+
+  const favHtml = favs.length ? favs.map(f => listItemHtml(f)).join('') : `<p class="small-note">${esc(t('none'))}</p>`;
+  const histHtml = historyList.length ? historyList.slice(0, 10).map(h => listItemHtml(h)).join('') : `<p class="small-note">${esc(t('none'))}</p>`;
+
+  const html = `
+    <div class="opt-section">
+      <div class="opt-title">${esc(t('secDisplay'))}</div>
+      <div class="opt-card">
+        <div class="opt-row"><div class="opt-label">${esc(t('optLang'))}</div>
+          ${seg('lang', [{ v: 'fr', l: 'Français' }, { v: 'en', l: 'English' }])}</div>
+        <div class="opt-row"><div class="opt-label">${esc(t('optText'))}</div>
+          ${seg('textSize', [{ v: 'normal', l: t('tNormal') }, { v: 'large', l: t('tLarge') }, { v: 'xl', l: t('tXL') }])}</div>
+        <div class="opt-row"><div class="opt-label">${esc(t('optTheme'))}</div>
+          ${seg('theme', [{ v: 'dark', l: t('dark') }, { v: 'light', l: t('light') }, { v: 'auto', l: t('auto') }])}</div>
+      </div>
+    </div>
+
+    <div class="opt-section">
+      <div class="opt-title">${esc(t('secRadar'))}</div>
+      <div class="opt-card">
+        <div class="opt-row"><div class="opt-label">${esc(t('optRadius'))}</div>
+          ${seg('radius', radiusOpts)}</div>
+        <div class="opt-row"><div class="opt-label">${esc(t('optMax'))}</div>
+          ${seg('maxCircles', [{ v: 6, l: '6' }, { v: 10, l: '10' }, { v: 15, l: '15' }])}</div>
+        <div class="opt-row opt-inline"><div class="opt-label">${esc(t('optCompass'))}</div>${sw('compass')}</div>
+        <div class="opt-row opt-inline"><div class="opt-label">${esc(t('optAuto'))}</div>${sw('autoUpdate')}</div>
+      </div>
+    </div>
+
+    <div class="opt-section">
+      <div class="opt-title">${esc(t('optCats'))}</div>
+      <div class="opt-card">${catsHtml}</div>
+    </div>
+
+    <div class="opt-section">
+      <div class="opt-title">${esc(t('secAlert'))}</div>
+      <div class="opt-card">
+        <div class="opt-row opt-inline"><div class="opt-label">${esc(t('optAlert'))}</div>${sw('alert')}</div>
+        <div class="opt-row"><div class="opt-label">${esc(t('optAlertDist'))}</div>
+          ${seg('alertDist', [{ v: 50, l: '50 m' }, { v: 100, l: '100 m' }, { v: 200, l: '200 m' }])}</div>
+        <div class="opt-row"><div class="opt-label">${esc(t('optAlertScope'))}</div>
+          ${seg('alertScope', [{ v: 'all', l: t('scopeAll') }, { v: 'people', l: t('scopePeople') }])}</div>
+        <div class="opt-row opt-inline"><div class="opt-label">${esc(t('optVibrate'))}</div>${sw('alertVibrate')}</div>
+        <div class="opt-row opt-inline"><div class="opt-label">${esc(t('optSound'))}</div>${sw('alertSound')}</div>
+      </div>
+    </div>
+
+    <div class="opt-section">
+      <div class="opt-title">${esc(t('secRoute'))}</div>
+      <div class="opt-card">
+        <div class="opt-row"><div class="opt-label">${esc(t('optRoute'))}</div>
+          ${seg('routeApp', [{ v: 'auto', l: t('auto') }, { v: 'google', l: 'Google' }, { v: 'apple', l: 'Apple' }, { v: 'waze', l: 'Waze' }])}</div>
+        <div class="opt-row"><div class="opt-label">${esc(t('optTravel'))}</div>
+          ${seg('travel', [{ v: 'walk', l: '🚶 ' + t('walkMode') }, { v: 'car', l: '🚗 ' + t('carMode') }])}</div>
+      </div>
+    </div>
+
+    <div class="opt-section">
+      <div class="opt-title">${esc(t('secMine'))}</div>
+      <div class="opt-label" style="margin:4px 4px 8px">★ ${esc(t('favorites'))}</div>
+      ${favHtml}
+      <div class="opt-label" style="margin:16px 4px 8px">🕘 ${esc(t('history'))}</div>
+      ${histHtml}
+      ${historyList.length ? `<button class="link-btn" id="clearHist">${esc(t('clearHistory'))}</button>` : ''}
+    </div>
+
+    <div class="opt-section">
+      <div class="opt-title">${esc(t('secAbout'))}</div>
+      <p class="small-note">${esc(t('aboutText'))}</p>
+    </div>`;
+
+  openSheet(t('optionsTitle'), html);
+  bindOptions();
+}
+
+function bindOptions() {
+  const body = $('sheetBody');
+
+  body.querySelectorAll('.seg').forEach(group => {
+    group.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const key = group.dataset.key;
+      let val = btn.dataset.val;
+      if (typeof DEFAULTS[key] === 'number') val = Number(val);
+      if (S[key] === val) return;
+
+      S[key] = val;
+      saveSettings();
+      group.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      onSettingChanged(key);
+    });
+  });
+
+  body.querySelectorAll('[data-switch]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.switch;
+      S[key] = !S[key];
+      saveSettings();
+      btn.classList.toggle('on', S[key]);
+      btn.setAttribute('aria-checked', S[key]);
+      onSettingChanged(key);
+    });
+  });
+
+  body.querySelectorAll('[data-cat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.cat;
+      S.cats[cat] = !S.cats[cat];
+      saveSettings();
+      btn.classList.toggle('on', S.cats[cat]);
+      btn.setAttribute('aria-checked', S.cats[cat]);
+      refresh(false, false);
+    });
+  });
+
+  const clear = $('clearHist');
+  if (clear) clear.onclick = () => {
+    historyList = [];
+    saveJSON(STORE.history, historyList);
+    openOptionsInPlace();
+  };
+}
+
+function openOptionsInPlace() {
+  // Redessine les options (le panneau reste ouvert, pas d'étape ajoutée au bouton retour)
+  const scroll = $('sheetBody').scrollTop;
+  openOptions();
+  $('sheetBody').scrollTop = scroll;
+}
+
+function onSettingChanged(key) {
+  switch (key) {
+    case 'lang':
+      applyLang();
+      state.needsRefetch = true;
+      openOptionsInPlace();
+      break;
+    case 'textSize':
+    case 'theme':
+      applyAppearance();
+      break;
+    case 'radius':
+      drawRings();
+      state.needsRefetch = true;
+      openOptionsInPlace();
+      break;
+    case 'maxCircles':
+      refresh(false, false);
+      break;
+    case 'compass':
+      if (S.compass) startCompass();
+      applyHeading();
+      break;
+    case 'autoUpdate':
+      if (S.autoUpdate && state.loaded) startWatch();
+      else stopWatch();
+      break;
+  }
+}
+
+
+/* =========================================================
+   APPARENCE & LANGUE
+   ========================================================= */
+const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+function applyAppearance() {
+  const sizes = { normal: '17px', large: '20px', xl: '23px' };
+  document.documentElement.style.setProperty('--fs', sizes[S.textSize] || sizes.normal);
+
+  const theme = S.theme === 'auto' ? (mqDark.matches ? 'dark' : 'light') : S.theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#0a0f1e' : '#f3f6fb');
+}
+
+mqDark.addEventListener && mqDark.addEventListener('change', () => {
+  if (S.theme === 'auto') applyAppearance();
+});
+
+function applyLang() {
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  $('btnOptions').setAttribute('aria-label', t('options'));
+  updateMainButton();
+  if (state.loaded) refresh(false, false);
+  else setMsg(t('hintIdle'));
+  if (state.ringGroup) drawRings();
+}
+
+
+/* =========================================================
+   INSTALLATION (PWA)
+   ========================================================= */
+function setupManifest() {
+  const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <rect width="512" height="512" rx="110" fill="#0a0f1e"/>
+    <circle cx="256" cy="256" r="190" fill="none" stroke="#14b8a6" stroke-width="22"/>
+    <circle cx="256" cy="256" r="115" fill="none" stroke="#14b8a6" stroke-width="14" opacity="0.6"/>
+    <path d="M256 256 L256 66 A190 190 0 0 1 420 161 Z" fill="#2dd4bf" opacity="0.45"/>
+    <circle cx="256" cy="256" r="30" fill="#2dd4bf"/>
+    <circle cx="352" cy="146" r="26" fill="#ef4444"/>
+  </svg>`;
+  const iconUrl = 'data:image/svg+xml;base64,' + btoa(icon);
+
+  const manifest = {
+    name: 'Touristour',
+    short_name: 'Touristour',
+    description: 'Les lieux à visiter et les personnalités autour de vous',
+    start_url: location.href.split('#')[0],
+    display: 'standalone',
+    background_color: '#0a0f1e',
+    theme_color: '#0a0f1e',
+    icons: [
+      { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' }
+    ]
+  };
+
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+  document.head.appendChild(link);
+
+  const apple = document.createElement('link');
+  apple.rel = 'apple-touch-icon';
+  apple.href = iconUrl;
+  document.head.appendChild(apple);
+
+  // Service worker facultatif : actif seulement si un fichier sw.js est à côté
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+
+
+/* =========================================================
+   DÉMARRAGE
+   ========================================================= */
+function init() {
+  applyAppearance();
+  setupManifest();
+  buildRadar();
+  applyLang();
+
+  $('btnMain').addEventListener('click', () => scan(state.loaded));
+  $('btnOptions').addEventListener('click', openOptions);
+  $('btnList').addEventListener('click', openList);
+  $('btnLegend').addEventListener('click', openLegend);
+  $('sheetClose').addEventListener('click', closeTop);
+  $('backdrop').addEventListener('click', closeTop);
+  $('readerBack').addEventListener('click', closeTop);
+  $('mapBack').addEventListener('click', closeTop);
+
+  // Si la localisation est déjà autorisée, on lance tout de suite
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: 'geolocation' })
+      .then(p => { if (p.state === 'granted') scan(false); })
+      .catch(() => {});
+  }
+}
+
+init();
+</script>
+<!-- mastercode:modules:start -->
+
+<style id="mastercode-signature-style">
+#mastercode-signature{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:calc(3px + env(safe-area-inset-bottom, 0px));
+  z-index:2147482000;
+  text-align:center;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:.06em;
+  color:rgba(148,163,184,.55);
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+</style>
+<div id="mastercode-signature">Made by Laiche Brahim</div>
+    
+
+<style id="mastercode-update-style">
+#mastercode-update{
+  position:fixed;
+  top:calc(44px + env(safe-area-inset-top, 0px));
+  left:50%;
+  transform:translate(-50%,-300%);
+  z-index:2147483100;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  max-width:calc(100% - 24px);
+  padding:7px 8px 7px 14px;
+  border-radius:999px;
+  background:rgba(17,19,25,.96);
+  border:1px solid rgba(232,184,76,.4);
+  box-shadow:0 8px 28px rgba(0,0,0,.4);
+  color:#f3d58f;
+  font:600 11px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  transition:transform .3s ease;
+}
+#mastercode-update.show{
+  transform:translate(-50%,0);
+}
+#mastercode-update button{
+  border:0;
+  border-radius:999px;
+  padding:7px 12px;
+  background:linear-gradient(135deg,#f5d88f,#e8b84c);
+  color:#17130a;
+  font:800 10px/1 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:.05em;
+  cursor:pointer;
+}
+</style>
+<div id="mastercode-update">
+  <span>Nouvelle version disponible</span>
+  <button type="button" id="mastercode-update-btn">RECHARGER</button>
+</div>
+<script>
+(function(){
+  if(!('serviceWorker' in navigator)) return;
+  var el = document.getElementById('mastercode-update');
+  var btn = document.getElementById('mastercode-update-btn');
+  if(!el || !btn) return;
+  function beep(notes){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      var ctx = window.__mcAudio || (window.__mcAudio = new AC());
+      if(ctx.state === 'suspended') ctx.resume().catch(function(){});
+      var t0 = ctx.currentTime + .01;
+      notes.forEach(function(freq, i){
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        var t = t0 + i * .12;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(.08, t + .015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + .3);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + .32);
+      });
+    }catch(e){}
+  }
+  document.addEventListener('pointerdown', function(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      var ctx = window.__mcAudio || (window.__mcAudio = new AC());
+      if(ctx.state === 'suspended') ctx.resume().catch(function(){});
+    }catch(e){}
+  }, { once:true });
+  var had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    if(had){
+      el.classList.add('show');
+      beep([523.25, 783.99]);
+    }
+    had = true;
+  });
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState !== 'visible') return;
+    navigator.serviceWorker.getRegistration().then(function(r){
+      if(r) r.update().catch(function(){});
+    }).catch(function(){});
+  });
+  btn.addEventListener('click', function(){ location.reload(); });
+})();
+</script>
+    
+
+<script>
+(function(){
+  if(!navigator.vibrate) return;
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('button,[role="button"],a,input[type="button"],input[type="submit"]') : null;
+    if(t) navigator.vibrate(8);
+  }, true);
+})();
+</script>
+    
+
+<script>
+(function(){
+  var DARK = '#0a1020';
+  var LIGHT = '#ffffff';
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function apply(){
+    var tag = document.querySelector('meta[name="theme-color"]');
+    if(!tag){
+      tag = document.createElement('meta');
+      tag.setAttribute('name', 'theme-color');
+      document.head.appendChild(tag);
+    }
+    tag.setAttribute('content', mq.matches ? DARK : LIGHT);
+  }
+  apply();
+  if(mq.addEventListener) mq.addEventListener('change', apply);
+})();
+</script>
+    
+
+<style id="mastercode-install-style">
+#mastercode-install{
+  position:fixed;
+  left:16px;
+  right:16px;
+  bottom:calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index:2147483000;
+  width:auto;
+  max-width:460px;
+  margin:0 auto;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+#mastercode-install[hidden],
+#mastercode-install-panel[hidden]{
+  display:none!important;
+}
+#mastercode-install-button{
+  width:100%;
+  min-height:54px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  padding:13px 20px;
+  border:1px solid rgba(255,224,155,.5);
+  border-radius:17px;
+  color:#17130a;
+  background:linear-gradient(135deg,#f5d88f 0%,#e8b84c 48%,#d6a23a 100%);
+  box-shadow:0 9px 30px rgba(0,0,0,.3),0 0 24px rgba(232,184,76,.16);
+  font-size:13px;
+  font-weight:850;
+  letter-spacing:.045em;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .15s ease,filter .15s ease;
+}
+#mastercode-install-button:active{
+  transform:scale(.98);
+  filter:brightness(.95);
+}
+#mastercode-install-button svg{
+  width:21px;
+  height:21px;
+  flex-shrink:0;
+}
+#mastercode-install-panel{
+  margin-bottom:10px;
+  padding:17px;
+  color:#f8fafc;
+  background:rgba(17,19,25,.97);
+  border:1px solid rgba(232,184,76,.3);
+  border-radius:18px;
+  box-shadow:0 14px 45px rgba(0,0,0,.48);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+#mastercode-install-panel .mc-install-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:12px;
+  color:#f3d58f;
+  font-size:14px;
+  font-weight:850;
+}
+#mastercode-install-panel .mc-install-close{
+  width:30px;
+  height:30px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:9px;
+  color:#cbd5e1;
+  background:rgba(255,255,255,.06);
+  font-size:19px;
+  cursor:pointer;
+}
+#mastercode-install-panel .mc-install-step{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  margin-top:12px;
+  color:#cbd5e1;
+  font-size:12px;
+  line-height:1.55;
+}
+#mastercode-install-panel .mc-install-number{
+  width:25px;
+  height:25px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  border-radius:8px;
+  color:#e8b84c;
+  background:rgba(232,184,76,.12);
+  font-size:11px;
+  font-weight:900;
+}
+#mastercode-install-panel strong{
+  color:#fff;
+}
+#mastercode-install-panel .mc-install-note{
+  margin-top:13px;
+  padding-top:11px;
+  border-top:1px solid rgba(255,255,255,.08);
+  color:#94a3b8;
+  font-size:10px;
+  line-height:1.5;
+}
+@media(min-width:700px){
+  #mastercode-install{
+    bottom:24px;
+  }
+}
+</style>
+
+<div id="mastercode-install" hidden>
+  <div id="mastercode-install-panel" hidden>
+    <div class="mc-install-title">
+      <span>Installer sur votre téléphone</span>
+      <button type="button" class="mc-install-close" id="mastercode-install-close" aria-label="Fermer">×</button>
+    </div>
+    <div class="mc-install-step">
+      <span class="mc-install-number">1</span>
+      <span>Appuyez sur le bouton <strong>Partager</strong> de Safari.</span>
+    </div>
+    <div class="mc-install-step">
+      <span class="mc-install-number">2</span>
+      <span>Faites défiler les options et choisissez <strong>Sur l’écran d’accueil</strong>.</span>
+    </div>
+    <div class="mc-install-step">
+      <span class="mc-install-number">3</span>
+      <span>Appuyez sur <strong>Ajouter</strong> pour installer l’application.</span>
+    </div>
+    <div class="mc-install-note">L’application sera accessible directement depuis l’écran d’accueil de votre iPhone.</div>
+  </div>
+
+  <button type="button" id="mastercode-install-button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="3" width="16" height="18" rx="3"/>
+      <path d="M12 8v8M8.5 12.5 12 16l3.5-3.5"/>
+    </svg>
+    <span>INSTALLER L’APPLICATION</span>
+  </button>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  const root = document.getElementById('mastercode-install');
+  const button = document.getElementById('mastercode-install-button');
+  const panel = document.getElementById('mastercode-install-panel');
+  const close = document.getElementById('mastercode-install-close');
+
+  if(!root || !button || !panel) return;
+
+  const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  if(standalone) return;
+
+  const ua = navigator.userAgent || '';
+  const isIOS = /iphone|ipad|ipod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  let deferredPrompt = null;
+
+  if(isIOS){
+    root.hidden = false;
+  }
+
+  window.addEventListener('beforeinstallprompt', function(event){
+    event.preventDefault();
+    deferredPrompt = event;
+    root.hidden = false;
+    panel.hidden = true;
+  });
+
+  button.addEventListener('click', async function(){
+    if(deferredPrompt){
+      const promptEvent = deferredPrompt;
+      deferredPrompt = null;
+
+      try{
+        await promptEvent.prompt();
+        const result = await promptEvent.userChoice;
+
+        if(result && result.outcome === 'accepted'){
+          root.hidden = true;
+          panel.hidden = true;
+        }
+      }catch(error){
+        console.error('Installation PWA:', error);
+      }
+      return;
+    }
+
+    if(isIOS){
+      panel.hidden = !panel.hidden;
+    }
+  });
+
+  if(close){
+    close.addEventListener('click', function(){
+      panel.hidden = true;
+    });
+  }
+
+  window.addEventListener('appinstalled', function(){
+    root.hidden = true;
+    panel.hidden = true;
+    deferredPrompt = null;
+  });
+})();
+</script>
+    
+</body>
+</html>

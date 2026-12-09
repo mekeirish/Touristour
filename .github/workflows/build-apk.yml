@@ -284,7 +284,7 @@ jobs:
           
           MAIN_HTML=$(find . -maxdepth 1 -name "*.html" | head -n 1)
           if [ -n "$MAIN_HTML" ]; then
-            curl -f -s -o bridge.js "https://raw.githubusercontent.com/mekeirish/APK-Creator/main/bridge.js"
+            echo "LyoqCiAqIEFwcEJyaWRnZSDigJQgQ291dGVhdSBTdWlzc2UgcG91ciBDYXBhY2l0b3IgKyBXZWIKICogVmVyc2lvbiAyLjIg4oCUIEVTNSBzdHJpY3QsIFByb21lc3NlcyB1bmlmacOpZXMsIFBsdWdpbnMgY29ycmVjdHMKICogVXNhZ2U6IEFwcEJyaWRnZS5oYXB0aWNzLnZpYnJhdGUoMjAwKQogKi8KKGZ1bmN0aW9uKCl7CiAgJ3VzZSBzdHJpY3QnOwoKICB2YXIgQyA9IHdpbmRvdy5DYXBhY2l0b3I7CiAgdmFyIGlzTmF0aXZlID0gZnVuY3Rpb24oKSB7IHJldHVybiAhIShDICYmIEMuUGx1Z2lucyk7IH07CiAgLy8gVsOpcmlmaWNhdGlvbiBFUzUgY2xhc3NpcXVlIChwYXMgZCdvcHRpb25hbCBjaGFpbmluZykKICB2YXIgZ2V0UGx1Z2luID0gZnVuY3Rpb24obmFtZSkgewogICAgcmV0dXJuIChDICYmIEMuUGx1Z2lucyAmJiBDLlBsdWdpbnNbbmFtZV0pIHx8IG51bGw7CiAgfTsKICB2YXIgbG9nID0gZnVuY3Rpb24obXNnKSB7IGNvbnNvbGUubG9nKCdbQnJpZGdlXScsIG1zZyk7IH07CgogIHdpbmRvdy5BcHBCcmlkZ2UgPSB7CgogICAgLy8gPT09IETDiVRFQ1RJT04gPT09CiAgICBpc05hdGl2ZTogaXNOYXRpdmUsCiAgICBnZXRQbHVnaW46IGdldFBsdWdpbiwKICAgIHBsYXRmb3JtOiBmdW5jdGlvbigpIHsKICAgICAgcmV0dXJuIChDICYmIHR5cGVvZiBDLmdldFBsYXRmb3JtID09PSAnZnVuY3Rpb24nKSA/IEMuZ2V0UGxhdGZvcm0oKSA6ICd3ZWInOwogICAgfSwKCiAgICAvLyA9PT0gMS4gSEFQVElDUyA9PT0KICAgIGhhcHRpY3M6IHsKICAgICAgdmlicmF0ZTogZnVuY3Rpb24oZHVyYXRpb24pIHsKICAgICAgICBkdXJhdGlvbiA9IGR1cmF0aW9uIHx8IDIwMDsKICAgICAgICB2YXIgcCA9IGdldFBsdWdpbignSGFwdGljcycpOwogICAgICAgIGlmIChwKSB7IHAudmlicmF0ZSh7IGR1cmF0aW9uOiBkdXJhdGlvbiB9KTsgcmV0dXJuOyB9CiAgICAgICAgaWYgKG5hdmlnYXRvci52aWJyYXRlKSB7IG5hdmlnYXRvci52aWJyYXRlKGR1cmF0aW9uKTsgcmV0dXJuOyB9CiAgICAgICAgbG9nKCdWaWJyYXRpb24gbm9uIHN1cHBvcnTDqWUnKTsKICAgICAgfSwKICAgICAgaW1wYWN0OiBmdW5jdGlvbihzdHlsZSkgewogICAgICAgIHN0eWxlID0gc3R5bGUgfHwgJ01FRElVTSc7CiAgICAgICAgdmFyIHAgPSBnZXRQbHVnaW4oJ0hhcHRpY3MnKTsKICAgICAgICBpZiAocCkgeyBwLmltcGFjdCh7IHN0eWxlOiBzdHlsZSB9KTsgcmV0dXJuOyB9CiAgICAgICAgbG9nKCdJbXBhY3QgaGFwdGlxdWUgbm9uIHN1cHBvcnTDqScpOwogICAgICB9CiAgICB9LAoKICAgIC8vID09PSAyLiBTVE9DS0FHRSDigJQgVU5JRklDQVRJT04gUFJPTUVTU0VTIChzZXQsIHJlbW92ZSwgY2xlYXIgYXVzc2kpID09PQogICAgc3RvcmFnZTogewogICAgICBzZXQ6IGZ1bmN0aW9uKGtleSwgdmFsdWUpIHsKICAgICAgICB2YXIgdmFsID0gdHlwZW9mIHZhbHVlID09PSAnc3RyaW5nJyA/IHZhbHVlIDogSlNPTi5zdHJpbmdpZnkodmFsdWUpOwogICAgICAgIHZhciBwID0gZ2V0UGx1Z2luKCdQcmVmZXJlbmNlcycpOwogICAgICAgIGlmIChwKSB7CiAgICAgICAgICByZXR1cm4gcC5zZXQoeyBrZXk6IGtleSwgdmFsdWU6IHZhbCB9KTsKICAgICAgICB9CiAgICAgICAgbG9jYWxTdG9yYWdlLnNldEl0ZW0oa2V5LCB2YWwpOwogICAgICAgIHJldHVybiBQcm9taXNlLnJlc29sdmUoKTsKICAgICAgfSwKICAgICAgZ2V0OiBmdW5jdGlvbihrZXkpIHsKICAgICAgICB2YXIgcCA9IGdldFBsdWdpbignUHJlZmVyZW5jZXMnKTsKICAgICAgICBpZiAocCkgewogICAgICAgICAgcmV0dXJuIHAuZ2V0KHsga2V5OiBrZXkgfSkudGhlbihmdW5jdGlvbihyKSB7CiAgICAgICAgICAgIHRyeSB7IHJldHVybiBKU09OLnBhcnNlKHIudmFsdWUpOyB9IGNhdGNoIHsgcmV0dXJuIHIudmFsdWU7IH0KICAgICAgICAgIH0pOwogICAgICAgIH0KICAgICAgICB2YXIgdmFsID0gbG9jYWxTdG9yYWdlLmdldEl0ZW0oa2V5KTsKICAgICAgICB0cnkgeyByZXR1cm4gUHJvbWlzZS5yZXNvbHZlKEpTT04ucGFyc2UodmFsKSk7IH0gY2F0Y2ggeyByZXR1cm4gUHJvbWlzZS5yZXNvbHZlKHZhbCk7IH0KICAgICAgfSwKICAgICAgcmVtb3ZlOiBmdW5jdGlvbihrZXkpIHsKICAgICAgICB2YXIgcCA9IGdldFBsdWdpbignUHJlZmVyZW5jZXMnKTsKICAgICAgICBpZiAocCkgewogICAgICAgICAgcmV0dXJuIHAucmVtb3ZlKHsga2V5OiBrZXkgfSk7CiAgICAgICAgfQogICAgICAgIGxvY2FsU3RvcmFnZS5yZW1vdmVJdGVtKGtleSk7CiAgICAgICAgcmV0dXJuIFByb21pc2UucmVzb2x2ZSgpOwogICAgICB9LAogICAgICBjbGVhcjogZnVuY3Rpb24oKSB7CiAgICAgICAgdmFyIHAgPSBnZXRQbHVnaW4oJ1ByZWZlcmVuY2VzJyk7CiAgICAgICAgaWYgKHApIHsKICAgICAgICAgIHJldHVybiBwLmNsZWFyKCk7CiAgICAgICAgfQogICAgICAgIGxvY2FsU3RvcmFnZS5jbGVhcigpOwogICAgICAgIHJldHVybiBQcm9taXNlLnJlc29sdmUoKTsKICAgICAgfQogICAgfSwKCiAgICAvLyA9PT0gMy4gUEFSVEFHRSA9PT0KICAgIHNoYXJlOiBmdW5jdGlvbihkYXRhKSB7CiAgICAgIHZhciBwID0gZ2V0UGx1Z2luKCdTaGFyZScpOwogICAgICBpZiAocCkgeyBwLnNoYXJlKGRhdGEpOyByZXR1cm47IH0KICAgICAgaWYgKG5hdmlnYXRvci5zaGFyZSkgeyBuYXZpZ2F0b3Iuc2hhcmUoZGF0YSk7IHJldHVybjsgfQogICAgICBsb2coJ1BhcnRhZ2Ugbm9uIHN1cHBvcnTDqScpOwogICAgICBpZiAoZGF0YS51cmwpIHdpbmRvdy5vcGVuKGRhdGEudXJsLCAnX2JsYW5rJyk7CiAgICB9LAoKICAgIC8vID09PSA0LiBHw4lPTE9DQUxJU0FUSU9OID09PQogICAgZ2VvbG9jYXRpb246IHsKICAgICAgZ2V0Q3VycmVudFBvc2l0aW9uOiBmdW5jdGlvbihvcHRpb25zKSB7CiAgICAgICAgb3B0aW9ucyA9IG9wdGlvbnMgfHwge307CiAgICAgICAgdmFyIHAgPSBnZXRQbHVnaW4oJ0dlb2xvY2F0aW9uJyk7CiAgICAgICAgaWYgKHApIHsgcmV0dXJuIHAuZ2V0Q3VycmVudFBvc2l0aW9uKG9wdGlvbnMpOyB9CiAgICAgICAgaWYgKG5hdmlnYXRvci5nZW9sb2NhdGlvbikgewogICAgICAgICAgcmV0dXJuIG5ldyBQcm9taXNlKGZ1bmN0aW9uKHJlc29sdmUsIHJlamVjdCkgewogICAgICAgICAgICBuYXZpZ2F0b3IuZ2VvbG9jYXRpb24uZ2V0Q3VycmVudFBvc2l0aW9uKHJlc29sdmUsIHJlamVjdCwgb3B0aW9ucyk7CiAgICAgICAgICB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIFByb21pc2UucmVqZWN0KG5ldyBFcnJvcignR8Opb2xvY2FsaXNhdGlvbiBub24gc3VwcG9ydMOpZScpKTsKICAgICAgfSwKICAgICAgd2F0Y2hQb3NpdGlvbjogZnVuY3Rpb24oY2FsbGJhY2ssIG9wdGlvbnMpIHsKICAgICAgICBvcHRpb25zID0gb3B0aW9ucyB8fCB7fTsKICAgICAgICB2YXIgcCA9IGdldFBsdWdpbignR2VvbG9jYXRpb24nKTsKICAgICAgICBpZiAocCkgeyByZXR1cm4gcC53YXRjaFBvc2l0aW9uKG9wdGlvbnMsIGNhbGxiYWNrKTsgfQogICAgICAgIGlmIChuYXZpZ2F0b3IuZ2VvbG9jYXRpb24pIHsKICAgICAgICAgIHJldHVybiBuYXZpZ2F0b3IuZ2VvbG9jYXRpb24ud2F0Y2hQb3NpdGlvbihjYWxsYmFjaywgbnVsbCwgb3B0aW9ucyk7CiAgICAgICAgfQogICAgICAgIGxvZygnV2F0Y2hQb3NpdGlvbiBub24gc3VwcG9ydMOpJyk7CiAgICAgICAgcmV0dXJuIG51bGw7CiAgICAgIH0KICAgIH0sCgogICAgLy8gPT09IDUuIENBTcOJUkEgPT09CiAgICBjYW1lcmE6IHsKICAgICAgZ2V0UGhvdG86IGZ1bmN0aW9uKG9wdGlvbnMpIHsKICAgICAgICBvcHRpb25zID0gb3B0aW9ucyB8fCB7IHF1YWxpdHk6IDgwIH07CiAgICAgICAgdmFyIHAgPSBnZXRQbHVnaW4oJ0NhbWVyYScpOwogICAgICAgIGlmIChwKSB7IHJldHVybiBwLmdldFBob3RvKG9wdGlvbnMpOyB9CiAgICAgICAgcmV0dXJuIG5ldyBQcm9taXNlKGZ1bmN0aW9uKHJlc29sdmUpIHsKICAgICAgICAgIHZhciBpbnB1dCA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2lucHV0Jyk7CiAgICAgICAgICBpbnB1dC50eXBlID0gJ2ZpbGUnOwogICAgICAgICAgaW5wdXQuYWNjZXB0ID0gJ2ltYWdlLyonOwogICAgICAgICAgaW5wdXQub25jaGFuZ2UgPSBmdW5jdGlvbihlKSB7CiAgICAgICAgICAgIHZhciBmaWxlID0gZS50YXJnZXQuZmlsZXNbMF07CiAgICAgICAgICAgIGlmICghZmlsZSkgeyByZXNvbHZlKG51bGwpOyByZXR1cm47IH0KICAgICAgICAgICAgdmFyIHJlYWRlciA9IG5ldyBGaWxlUmVhZGVyKCk7CiAgICAgICAgICAgIHJlYWRlci5vbmxvYWQgPSBmdW5jdGlvbihldikgewogICAgICAgICAgICAgIHJlc29sdmUoeyB3ZWJQYXRoOiBldi50YXJnZXQucmVzdWx0LCBmb3JtYXQ6ICdqcGcnLCBmaWxlOiBmaWxlIH0pOwogICAgICAgICAgICB9OwogICAgICAgICAgICByZWFkZXIucmVhZEFzRGF0YVVSTChmaWxlKTsKICAgICAgICAgIH07CiAgICAgICAgICBpbnB1dC5jbGljaygpOwogICAgICAgIH0pOwogICAgICB9CiAgICB9LAoKICAgIC8vID09PSA2LiBTQ0FOTkVSIFFSID09PQogICAgYmFyY29kZTogewogICAgICBzY2FuOiBmdW5jdGlvbihvcHRpb25zKSB7CiAgICAgICAgb3B0aW9ucyA9IG9wdGlvbnMgfHwge307CiAgICAgICAgdmFyIHAgPSBnZXRQbHVnaW4oJ0JhcmNvZGVTY2FubmVyJyk7CiAgICAgICAgaWYgKHApIHsgcmV0dXJuIHAuc2NhbihvcHRpb25zKTsgfQogICAgICAgIGxvZygnQmFyY29kZVNjYW5uZXIgbm9uIHN1cHBvcnTDqSBlbiB3ZWInKTsKICAgICAgICByZXR1cm4gUHJvbWlzZS5yZXNvbHZlKG51bGwpOwogICAgICB9CiAgICB9LAoKICAgIC8vID09PSA3LiBSw4lTRUFVID09PQogICAgbmV0d29yazogewogICAgICBnZXRTdGF0dXM6IGZ1bmN0aW9uKCkgewogICAgICAgIHZhciBwID0gZ2V0UGx1Z2luKCdOZXR3b3JrJyk7CiAgICAgICAgaWYgKHApIHsgcmV0dXJuIHAuZ2V0U3RhdHVzKCk7IH0KICAgICAgICByZXR1cm4gUHJvbWlzZS5yZXNvbHZlKHsgY29ubmVjdGVkOiBuYXZpZ2F0b3Iub25MaW5lLCBjb25uZWN0aW9uVHlwZTogJ3Vua25vd24nIH0pOwogICAgICB9LAogICAgICBvblN0YXR1c0NoYW5nZTogZnVuY3Rpb24oY2FsbGJhY2spIHsKICAgICAgICB2YXIgcCA9IGdldFBsdWdpbignTmV0d29yaycpOwogICAgICAgIGlmIChwKSB7IHAuYWRkTGlzdGVuZXIoJ25ldHdvcmtTdGF0dXNDaGFuZ2UnLCBjYWxsYmFjayk7IHJldHVybjsgfQogICAgICAgIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdvbmxpbmUnLCBmdW5jdGlvbigpIHsgY2FsbGJhY2soeyBjb25uZWN0ZWQ6IHRydWUgfSk7IH0pOwogICAgICAgIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdvZmZsaW5lJywgZnVuY3Rpb24oKSB7IGNhbGxiYWNrKHsgY29ubmVjdGVkOiBmYWxzZSB9KTsgfSk7CiAgICAgIH0KICAgIH0sCgogICAgLy8gPT09IDguIEJJT03DiVRSSUUgPT09CiAgICBiaW9tZXRyaWM6IHsKICAgICAgaXNBdmFpbGFibGU6IGZ1bmN0aW9uKCkgewogICAgICAgIHZhciBwID0gZ2V0UGx1Z2luKCdCaW9tZXRyaWMnKTsKICAgICAgICBpZiAocCkgeyByZXR1cm4gcC5pc0F2YWlsYWJsZSgpLnRoZW4oZnVuY3Rpb24ocikgeyByZXR1cm4gci5pc0F2YWlsYWJsZTsgfSk7IH0KICAgICAgICByZXR1cm4gUHJvbWlzZS5yZXNvbHZlKGZhbHNlKTsKICAgICAgfSwKICAgICAgdmVyaWZ5OiBmdW5jdGlvbihvcHRpb25zKSB7CiAgICAgICAgb3B0aW9ucyA9IG9wdGlvbnMgfHwgeyByZWFzb246ICdBdXRoZW50aWZpY2F0aW9uIHJlcXVpc2UnIH07CiAgICAgICAgdmFyIHAgPSBnZXRQbHVnaW4oJ0Jpb21ldHJpYycpOwogICAgICAgIGlmIChwKSB7IHJldHVybiBwLnZlcmlmeShvcHRpb25zKTsgfQogICAgICAgIHJldHVybiBQcm9taXNlLnJlamVjdChuZXcgRXJyb3IoJ0Jpb23DqXRyaWUgbm9uIGRpc3BvbmlibGUnKSk7CiAgICAgIH0KICAgIH0sCgogICAgLy8gPT09IDkuIEtFRVAgQVdBS0Ug4oCUIFBsdWdpbiBjb3JyZWN0IDogQGNhcGFjaXRvci1jb21tdW5pdHkva2VlcC1hd2FrZSA9PT0KICAgIGtlZXBBd2FrZTogewogICAgICBlbmFibGU6IGZ1bmN0aW9uKCkgewogICAgICAgIHZhciBwID0gZ2V0UGx1Z2luKCdLZWVwQXdha2UnKTsKICAgICAgICBpZiAocCkgewogICAgICAgICAgaWYgKHR5cGVvZiBwLmtlZXBBd2FrZSA9PT0gJ2Z1bmN0aW9uJykgewogICAgICAgICAgICBwLmtlZXBBd2FrZSgpOwogICAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgcC5zZXRLZWVwQXdha2UoeyBrZWVwQXdha2U6IHRydWUgfSk7IC8vIGZhbGxiYWNrIHBvdXIgYW5jaWVubmVzIHZlcnNpb25zCiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm47CiAgICAgICAgfQogICAgICAgIGxvZygnS2VlcEF3YWtlIG5vbiBzdXBwb3J0w6kgc3VyIGxlIHdlYicpOwogICAgICB9LAogICAgICBkaXNhYmxlOiBmdW5jdGlvbigpIHsKICAgICAgICB2YXIgcCA9IGdldFBsdWdpbignS2VlcEF3YWtlJyk7CiAgICAgICAgaWYgKHApIHsKICAgICAgICAgIGlmICh0eXBlb2YgcC5hbGxvd1NsZWVwID09PSAnZnVuY3Rpb24nKSB7CiAgICAgICAgICAgIHAuYWxsb3dTbGVlcCgpOwogICAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgcC5zZXRLZWVwQXdha2UoeyBrZWVwQXdha2U6IGZhbHNlIH0pOyAvLyBmYWxsYmFjawogICAgICAgICAgfQogICAgICAgICAgcmV0dXJuOwogICAgICAgIH0KICAgICAgICBsb2coJ0tlZXBBd2FrZSBub24gc3VwcG9ydMOpIHN1ciBsZSB3ZWInKTsKICAgICAgfQogICAgfSwKCiAgICAvLyA9PT0gMTAuIEJBREdFID09PQogICAgYmFkZ2U6IHsKICAgICAgc2V0OiBmdW5jdGlvbihjb3VudCkgewogICAgICAgIHZhciBwID0gZ2V0UGx1Z2luKCdCYWRnZScpOwogICAgICAgIGlmIChwKSB7IHAuc2V0KHsgY291bnQ6IGNvdW50IH0pOyByZXR1cm47IH0KICAgICAgICBpZiAobmF2aWdhdG9yLnNldEFwcEJhZGdlKSB7IG5hdmlnYXRvci5zZXRBcHBCYWRnZShjb3VudCk7IHJldHVybjsgfQogICAgICAgIGxvZygnQmFkZ2Ugbm9uIHN1cHBvcnTDqScpOwogICAgICB9LAogICAgICBjbGVhcjogZnVuY3Rpb24oKSB7CiAgICAgICAgdmFyIHAgPSBnZXRQbHVnaW4oJ0JhZGdlJyk7CiAgICAgICAgaWYgKHApIHsgcC5jbGVhcigpOyByZXR1cm47IH0KICAgICAgICBpZiAobmF2aWdhdG9yLmNsZWFyQXBwQmFkZ2UpIHsgbmF2aWdhdG9yLmNsZWFyQXBwQmFkZ2UoKTsgcmV0dXJuOyB9CiAgICAgICAgbG9nKCdCYWRnZSBub24gc3VwcG9ydMOpJyk7CiAgICAgIH0KICAgIH0sCgogICAgLy8gPT09IDExLiBPUklFTlRBVElPTiA9PT0KICAgIG9yaWVudGF0aW9uOiB7CiAgICAgIGxvY2s6IGZ1bmN0aW9uKG9yaWVudGF0aW9uKSB7CiAgICAgICAgb3JpZW50YXRpb24gPSBvcmllbnRhdGlvbiB8fCAncG9ydHJhaXQnOwogICAgICAgIHZhciBwID0gZ2V0UGx1Z2luKCdTY3JlZW5PcmllbnRhdGlvbicpOwogICAgICAgIGlmIChwKSB7IHAub3JpZW50YXRpb24ob3JpZW50YXRpb24pOyByZXR1cm47IH0KICAgICAgICBpZiAoc2NyZWVuLm9yaWVudGF0aW9uICYmIHNjcmVlbi5vcmllbnRhdGlvbi5sb2NrKSB7CiAgICAgICAgICBzY3JlZW4ub3JpZW50YXRpb24ubG9jayhvcmllbnRhdGlvbik7CiAgICAgICAgICByZXR1cm47CiAgICAgICAgfQogICAgICAgIGxvZygnT3JpZW50YXRpb24gbG9jayBub24gc3VwcG9ydMOpZScpOwogICAgICB9LAogICAgICB1bmxvY2s6IGZ1bmN0aW9uKCkgewogICAgICAgIHZhciBwID0gZ2V0UGx1Z2luKCdTY3JlZW5PcmllbnRhdGlvbicpOwogICAgICAgIGlmIChwKSB7IHAudW5sb2NrKCk7IHJldHVybjsgfQogICAgICAgIGlmIChzY3JlZW4ub3JpZW50YXRpb24gJiYgc2NyZWVuLm9yaWVudGF0aW9uLnVubG9jaykgewogICAgICAgICAgc2NyZWVuLm9yaWVudGF0aW9uLnVubG9jaygpOwogICAgICAgICAgcmV0dXJuOwogICAgICAgIH0KICAgICAgICBsb2coJ09yaWVudGF0aW9uIHVubG9jayBub24gc3VwcG9ydMOpZScpOwogICAgICB9LAogICAgICBnZXRDdXJyZW50OiBmdW5jdGlvbigpIHsKICAgICAgICBpZiAoc2NyZWVuLm9yaWVudGF0aW9uKSByZXR1cm4gc2NyZWVuLm9yaWVudGF0aW9uLnR5cGU7CiAgICAgICAgcmV0dXJuIHdpbmRvdy5tYXRjaE1lZGlhKCcob3JpZW50YXRpb246IHBvcnRyYWl0KScpLm1hdGNoZXMgPyAncG9ydHJhaXQnIDogJ2xhbmRzY2FwZSc7CiAgICAgIH0KICAgIH0sCgogICAgLy8gPT09IDEyLiBOT1RJRklDQVRJT05TIExPQ0FMRVMg4oCUIFBsdWdpbiBjb3JyZWN0IDogQGNhcGFjaXRvci9sb2NhbC1ub3RpZmljYXRpb25zID09PQogICAgbm90aWZpY2F0aW9uczogewogICAgICByZXF1ZXN0UGVybWlzc2lvbjogZnVuY3Rpb24oKSB7CiAgICAgICAgdmFyIHAgPSBnZXRQbHVnaW4oJ0xvY2FsTm90aWZpY2F0aW9ucycpOwogICAgICAgIGlmIChwKSB7CiAgICAgICAgICByZXR1cm4gcC5yZXF1ZXN0UGVybWlzc2lvbnMoKS50aGVuKGZ1bmN0aW9uKHIpIHsKICAgICAgICAgICAgcmV0dXJuIHIuZGlzcGxheSA9PT0gJ2dyYW50ZWQnOwogICAgICAgICAgfSk7CiAgICAgICAgfQogICAgICAgIGlmICh0eXBlb2YgTm90aWZpY2F0aW9uICE9PSAndW5kZWZpbmVkJykgewogICAgICAgICAgcmV0dXJuIE5vdGlmaWNhdGlvbi5yZXF1ZXN0UGVybWlzc2lvbigpLnRoZW4oZnVuY3Rpb24ocikgewogICAgICAgICAgICByZXR1cm4gciA9PT0gJ2dyYW50ZWQnOwogICAgICAgICAgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiBQcm9taXNlLnJlc29sdmUoZmFsc2UpOwogICAgICB9LAogICAgICBzZW5kTG9jYWw6IGZ1bmN0aW9uKHRpdGxlLCBib2R5LCBvcHRpb25zKSB7CiAgICAgICAgb3B0aW9ucyA9IG9wdGlvbnMgfHwge307CiAgICAgICAgdmFyIHAgPSBnZXRQbHVnaW4oJ0xvY2FsTm90aWZpY2F0aW9ucycpOwogICAgICAgIGlmIChwKSB7CiAgICAgICAgICBwLnNjaGVkdWxlKHsKICAgICAgICAgICAgbm90aWZpY2F0aW9uczogW09iamVjdC5hc3NpZ24oewogICAgICAgICAgICAgIGlkOiBEYXRlLm5vdygpLAogICAgICAgICAgICAgIHRpdGxlOiB0aXRsZSwKICAgICAgICAgICAgICBib2R5OiBib2R5CiAgICAgICAgICAgIH0sIG9wdGlvbnMpXQogICAgICAgICAgfSk7CiAgICAgICAgICByZXR1cm47CiAgICAgICAgfQogICAgICAgIGlmICh0eXBlb2YgTm90aWZpY2F0aW9uICE9PSAndW5kZWZpbmVkJyAmJiBOb3RpZmljYXRpb24ucGVybWlzc2lvbiA9PT0gJ2dyYW50ZWQnKSB7CiAgICAgICAgICBuZXcgTm90aWZpY2F0aW9uKHRpdGxlLCBPYmplY3QuYXNzaWduKHsgYm9keTogYm9keSB9LCBvcHRpb25zKSk7CiAgICAgICAgfSBlbHNlIHsKICAgICAgICAgIGxvZygnTm90aWZpY2F0aW9uIG5vbiBzdXBwb3J0w6llIG91IG5vbiBhdXRvcmlzw6llJyk7CiAgICAgICAgfQogICAgICB9CiAgICB9LAoKICAgIC8vID09PSAxMy4gRklDSElFUlMgPT09CiAgICBmaWxlczogewogICAgICBkb3dubG9hZDogZnVuY3Rpb24odXJsLCBmaWxlbmFtZSkgewogICAgICAgIHZhciBhID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnYScpOwogICAgICAgIGEuaHJlZiA9IHVybDsKICAgICAgICBhLmRvd25sb2FkID0gZmlsZW5hbWU7CiAgICAgICAgZG9jdW1lbnQuYm9keS5hcHBlbmRDaGlsZChhKTsKICAgICAgICBhLmNsaWNrKCk7CiAgICAgICAgZG9jdW1lbnQuYm9keS5yZW1vdmVDaGlsZChhKTsKICAgICAgfQogICAgfSwKCiAgICAvLyA9PT0gMTQuIENMSVBCT0FSRCA9PT0KICAgIGNsaXBib2FyZDogewogICAgICBjb3B5OiBmdW5jdGlvbih0ZXh0KSB7CiAgICAgICAgdHJ5IHsKICAgICAgICAgIGlmIChuYXZpZ2F0b3IuY2xpcGJvYXJkKSB7CiAgICAgICAgICAgIHJldHVybiBuYXZpZ2F0b3IuY2xpcGJvYXJkLndyaXRlVGV4dCh0ZXh0KS50aGVuKGZ1bmN0aW9uKCkgeyByZXR1cm4gdHJ1ZTsgfSk7CiAgICAgICAgICB9CiAgICAgICAgICB2YXIgdGEgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCd0ZXh0YXJlYScpOwogICAgICAgICAgdGEudmFsdWUgPSB0ZXh0OwogICAgICAgICAgZG9jdW1lbnQuYm9keS5hcHBlbmRDaGlsZCh0YSk7CiAgICAgICAgICB0YS5zZWxlY3QoKTsKICAgICAgICAgIGRvY3VtZW50LmV4ZWNDb21tYW5kKCdjb3B5Jyk7CiAgICAgICAgICBkb2N1bWVudC5ib2R5LnJlbW92ZUNoaWxkKHRhKTsKICAgICAgICAgIHJldHVybiBQcm9taXNlLnJlc29sdmUodHJ1ZSk7CiAgICAgICAgfSBjYXRjaCB7CiAgICAgICAgICByZXR1cm4gUHJvbWlzZS5yZXNvbHZlKGZhbHNlKTsKICAgICAgICB9CiAgICAgIH0sCiAgICAgIHBhc3RlOiBmdW5jdGlvbigpIHsKICAgICAgICB0cnkgewogICAgICAgICAgaWYgKG5hdmlnYXRvci5jbGlwYm9hcmQpIHsKICAgICAgICAgICAgcmV0dXJuIG5hdmlnYXRvci5jbGlwYm9hcmQucmVhZFRleHQoKTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiBQcm9taXNlLnJlc29sdmUobnVsbCk7CiAgICAgICAgfSBjYXRjaCB7CiAgICAgICAgICByZXR1cm4gUHJvbWlzZS5yZXNvbHZlKG51bGwpOwogICAgICAgIH0KICAgICAgfQogICAgfSwKCiAgICAvLyA9PT0gMTUuIEFQUEFSRUlMID09PQogICAgZGV2aWNlOiB7CiAgICAgIGdldEluZm86IGZ1bmN0aW9uKCkgewogICAgICAgIHZhciBwID0gZ2V0UGx1Z2luKCdEZXZpY2UnKTsKICAgICAgICBpZiAocCkgeyByZXR1cm4gcC5nZXRJbmZvKCk7IH0KICAgICAgICByZXR1cm4gewogICAgICAgICAgcGxhdGZvcm06ICd3ZWInLAogICAgICAgICAgbW9kZWw6IG5hdmlnYXRvci51c2VyQWdlbnQsCiAgICAgICAgICBvc1ZlcnNpb246IG5hdmlnYXRvci51c2VyQWdlbnQsCiAgICAgICAgICBtYW51ZmFjdHVyZXI6ICd3ZWInCiAgICAgICAgfTsKICAgICAgfSwKICAgICAgZ2V0QmF0dGVyeUxldmVsOiBmdW5jdGlvbigpIHsKICAgICAgICBpZiAobmF2aWdhdG9yLmdldEJhdHRlcnkpIHsKICAgICAgICAgIHJldHVybiBuYXZpZ2F0b3IuZ2V0QmF0dGVyeSgpLnRoZW4oZnVuY3Rpb24oYikgeyByZXR1cm4gYi5sZXZlbDsgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiBQcm9taXNlLnJlc29sdmUobnVsbCk7CiAgICAgIH0KICAgIH0sCgogICAgLy8gPT09IDE2LiBTT04gPT09CiAgICBzb3VuZDogewogICAgICBiZWVwOiBmdW5jdGlvbihkdXJhdGlvbiwgZnJlcXVlbmN5KSB7CiAgICAgICAgZHVyYXRpb24gPSBkdXJhdGlvbiB8fCAyMDA7CiAgICAgICAgZnJlcXVlbmN5ID0gZnJlcXVlbmN5IHx8IDQ0MDsKICAgICAgICB0cnkgewogICAgICAgICAgdmFyIGN0eCA9IG5ldyAod2luZG93LkF1ZGlvQ29udGV4dCB8fCB3aW5kb3cud2Via2l0QXVkaW9Db250ZXh0KSgpOwogICAgICAgICAgdmFyIG9zYyA9IGN0eC5jcmVhdGVPc2NpbGxhdG9yKCk7CiAgICAgICAgICB2YXIgZ2FpbiA9IGN0eC5jcmVhdGVHYWluKCk7CiAgICAgICAgICBvc2MuY29ubmVjdChnYWluKTsKICAgICAgICAgIGdhaW4uY29ubmVjdChjdHguZGVzdGluYXRpb24pOwogICAgICAgICAgb3NjLmZyZXF1ZW5jeS52YWx1ZSA9IGZyZXF1ZW5jeTsKICAgICAgICAgIGdhaW4uZ2Fpbi52YWx1ZSA9IDAuMTU7CiAgICAgICAgICBvc2Muc3RhcnQoKTsKICAgICAgICAgIHNldFRpbWVvdXQoZnVuY3Rpb24oKSB7IG9zYy5zdG9wKCk7IH0sIGR1cmF0aW9uKTsKICAgICAgICB9IGNhdGNoIHsKICAgICAgICAgIGxvZygnU29uIG5vbiBzdXBwb3J0w6knKTsKICAgICAgICB9CiAgICAgIH0KICAgIH0sCgogICAgLy8gPT09IDE3LiBPVVZSSVIgVVJMID09PQogICAgb3BlblVybDogZnVuY3Rpb24odXJsKSB7CiAgICAgIHZhciBwID0gZ2V0UGx1Z2luKCdCcm93c2VyJyk7CiAgICAgIGlmIChwKSB7CiAgICAgICAgcC5vcGVuKHsgdXJsOiB1cmwgfSk7CiAgICAgIH0gZWxzZSB7CiAgICAgICAgd2luZG93Lm9wZW4odXJsLCAnX2JsYW5rJyk7CiAgICAgIH0KICAgIH0sCgogICAgLy8gPT09IDE4LiBUT0FTVCA9PT0KICAgIHRvYXN0OiBmdW5jdGlvbihtZXNzYWdlLCBkdXJhdGlvbikgewogICAgICBkdXJhdGlvbiA9IGR1cmF0aW9uIHx8IDIwMDA7CiAgICAgIHZhciBwID0gZ2V0UGx1Z2luKCdUb2FzdCcpOwogICAgICBpZiAocCkgewogICAgICAgIHAuc2hvdyh7IHRleHQ6IG1lc3NhZ2UsIGR1cmF0aW9uOiAnc2hvcnQnIH0pOwogICAgICAgIHJldHVybjsKICAgICAgfQogICAgICB2YXIgZGl2ID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7CiAgICAgIGRpdi50ZXh0Q29udGVudCA9IG1lc3NhZ2U7CiAgICAgIGRpdi5zdHlsZS5jc3NUZXh0ID0gJ3Bvc2l0aW9uOmZpeGVkO2JvdHRvbTo4MHB4O2xlZnQ6NTAlO3RyYW5zZm9ybTp0cmFuc2xhdGVYKC01MCUpO2JhY2tncm91bmQ6cmdiYSgwLDAsMCwwLjgpO2NvbG9yOiNmZmY7cGFkZGluZzoxMnB4IDI0cHg7Ym9yZGVyLXJhZGl1czoxMnB4O2ZvbnQtc2l6ZToxNHB4O3otaW5kZXg6OTk5O2ZvbnQtZmFtaWx5OnNhbnMtc2VyaWY7dHJhbnNpdGlvbjpvcGFjaXR5IDAuM3M7JzsKICAgICAgZG9jdW1lbnQuYm9keS5hcHBlbmRDaGlsZChkaXYpOwogICAgICBzZXRUaW1lb3V0KGZ1bmN0aW9uKCkgewogICAgICAgIGRpdi5zdHlsZS5vcGFjaXR5ID0gJzAnOwogICAgICAgIHNldFRpbWVvdXQoZnVuY3Rpb24oKSB7IGRpdi5yZW1vdmUoKTsgfSwgMzAwKTsKICAgICAgfSwgZHVyYXRpb24pOwogICAgfQogIH07CgogIGNvbnNvbGUubG9nKCfwn5SMIEFwcEJyaWRnZSBjaGFyZ8OpIOKAlCBtb2RlOicsIEFwcEJyaWRnZS5pc05hdGl2ZSgpID8gJ05hdGlmJyA6ICdXZWInKTsKfSkoKTsK" | base64 -d > bridge.js
             if [ -f "../node_modules/@capacitor/core/dist/capacitor.js" ]; then
               cp ../node_modules/@capacitor/core/dist/capacitor.js capacitor.js
             else
@@ -2409,13 +2409,114 @@ jobs:
             echo "Pas de synthese vocale detectee"
           fi
 
+      - name: 📞 Appel direct natif (CallDirect)
+        run: |
+          cd capacitor-app
+          if [ -f www/.need_call_shim ]; then
+            echo "Appel direct detecte : activation du plugin natif"
+            MANIFEST="android/app/src/main/AndroidManifest.xml"
+            JAVA_DIR="android/app/src/main/java/com/mekeirish/touristour"
+            if ! grep -q "android.permission.CALL_PHONE" "$MANIFEST"; then
+              sed -i "/<manifest/a\    <uses-permission android:name=\"android.permission.CALL_PHONE\" />" "$MANIFEST"
+            fi
+            if ! grep -q "android.hardware.telephony" "$MANIFEST"; then
+              sed -i "/<manifest/a\    <uses-feature android:name=\"android.hardware.telephony\" android:required=\"false\" />" "$MANIFEST"
+            fi
+            mkdir -p "$JAVA_DIR"
+
+            cat > "$JAVA_DIR/CallDirectPlugin.java" << 'JAVAEOF'
+          package com.mekeirish.touristour;
+
+          import android.Manifest;
+          import android.content.Intent;
+          import android.net.Uri;
+          import com.getcapacitor.PermissionState;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import com.getcapacitor.annotation.Permission;
+          import com.getcapacitor.annotation.PermissionCallback;
+
+          @CapacitorPlugin(name = "CallDirect", permissions = {
+                  @Permission(alias = "phone", strings = { Manifest.permission.CALL_PHONE })
+          })
+          public class CallDirectPlugin extends Plugin {
+
+              @PluginMethod
+              public void appeler(PluginCall call) {
+                  String numero = call.getString("numero");
+                  if (numero == null || numero.trim().length() == 0) {
+                      call.reject("Numero manquant");
+                      return;
+                  }
+                  if (getPermissionState("phone") != PermissionState.GRANTED) {
+                      requestPermissionForAlias("phone", call, "phonePermCallback");
+                      return;
+                  }
+                  composer(call);
+              }
+
+              @PermissionCallback
+              private void phonePermCallback(PluginCall call) {
+                  if (getPermissionState("phone") == PermissionState.GRANTED) {
+                      composer(call);
+                  } else {
+                      call.reject("Permission d'appel refusee");
+                  }
+              }
+
+              private void composer(PluginCall call) {
+                  try {
+                      String numero = call.getString("numero", "").replaceAll("[^0-9+*#]", "");
+                      Intent i = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(numero)));
+                      i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                      getContext().startActivity(i);
+                      call.resolve();
+                  } catch (Exception e) {
+                      call.reject("Appel impossible : " + e.getMessage());
+                  }
+              }
+          }
+          JAVAEOF
+
+            if ! grep -q "CallDirectPlugin" "$JAVA_DIR/MainActivity.java"; then
+              sed -i 's/super.onCreate(savedInstanceState);/registerPlugin(CallDirectPlugin.class);\n        super.onCreate(savedInstanceState);/' "$JAVA_DIR/MainActivity.java"
+            fi
+            if ! grep -q "registerPlugin(CallDirectPlugin.class)" "$JAVA_DIR/MainActivity.java"; then echo "ERREUR : CallDirect non enregistre"; exit 1; fi
+            npx cap sync android
+          else
+            echo "Pas d'appel direct detecte"
+          fi
+
+      - name: 🛍️ Mode Play Store (permissions restreintes)
+        run: |
+          cd capacitor-app
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          for P in USE_FULL_SCREEN_INTENT USE_EXACT_ALARM SCHEDULE_EXACT_ALARM REQUEST_IGNORE_BATTERY_OPTIMIZATIONS; do
+            if grep -q "android.permission.$P" "$MANIFEST"; then
+              sed -i "/android.permission.$P/d" "$MANIFEST"
+              echo "Retiree (restreinte par Google Play) : $P"
+            fi
+          done
+          for P in FOREGROUND_SERVICE_MEDIA_PROJECTION FOREGROUND_SERVICE_MICROPHONE; do
+            if grep -q "android.permission.$P" "$MANIFEST"; then
+              echo "::warning::$P : declaration obligatoire dans la Play Console (Contenu de l'appli, Services au premier plan), avec video de demonstration"
+            fi
+          done
+          if grep -q "android:debuggable" "$MANIFEST"; then
+            echo "::warning::android:debuggable present dans le manifeste"
+          fi
+          echo "Permissions finales :"
+          grep -o 'android.permission.[A-Z_]*' "$MANIFEST" | sort -u
+
       - name: Génération icône
         run: |
           cd capacitor-app
-          npm install -D @capacitor/assets
+          npm install -D @capacitor/assets@4
           mkdir -p assets
           if [ -f "../icon.png" ]; then
-            cp ../icon.png assets/icon.png
+            if [ -f ../icon-maskable.png ]; then cp ../icon-maskable.png assets/icon.png; echo "Icone adaptative utilisee"; else cp ../icon.png assets/icon.png; fi
             npx @capacitor/assets generate --android
           fi
 
@@ -2542,6 +2643,19 @@ jobs:
           if [ -f $OUT/bundle/release/app-release.aab ]; then
             mv $OUT/bundle/release/app-release.aab capacitor-app/Touristour.aab
           fi
+
+      - name: 🛍️ Contrôle Play Store (AAB signé)
+        run: |
+          if [ "$APKOR_SIGNED" != "1" ]; then
+            echo "ERREUR Mode Play Store : signature indisponible (APK debug), Google Play refuse ce fichier"
+            exit 1
+          fi
+          if [ ! -f capacitor-app/Touristour.aab ]; then
+            echo "ERREUR Mode Play Store : AAB absent"
+            exit 1
+          fi
+          ls -la capacitor-app/Touristour.aab
+          echo "AAB signe et pret pour la Play Console"
 
       - name: Publication en Release
         uses: ncipollo/release-action@v1
